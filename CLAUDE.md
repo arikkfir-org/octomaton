@@ -71,7 +71,8 @@
   configuration files. Configuration errors never print secret values.
 - A name says what the thing holds, never how it is used (https://docs.dev.kfirs.com/CONTRIBUTING.md, "Name what it
   holds"). An acronym inside a mixed-case name keeps its capitals, as Go writes them (`actorID`, `commitSHA`, `baseURL`,
-  never `actorId`), and is lower-case alone or leading (`id`, `urlPath`): in Go, in JavaScript and in every name a
+  never `actorId`); alone, or leading a name that starts in lower case, it is lower-case (`id`, `urlPath`), and an
+  exported Go name keeps its capitals there too (`ID`, `URLPath`). This goes for Go, JavaScript and every name a
   client sees, `.octomaton.yaml`'s keys and the template context included.
 - Tekton objects are `unstructured.Unstructured` with the dynamic client; do not import `github.com/tektoncd/pipeline`.
 - `.octomaton.yaml` is parsed with `go.yaml.in/yaml/v3` (YAML 1.2, `KnownFields(true)`); never with a YAML 1.1 parser

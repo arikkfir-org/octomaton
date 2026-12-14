@@ -87,7 +87,7 @@ The full schema and template context are in the
 
 ## Tenancy and identity
 
-**Decision**: each repository runs in a namespace of its own, `ci-<repository>`. Tekton's default ServiceAccount there, `pipeline`, holds no Google Cloud role. A pipeline that needs Google Cloud names a ServiceAccount of its own, whose Workload Identity principal holds the roles, and one that publishes is annotated `octomaton.dev/branches: main`, which Octomaton enforces: no other branch's run may use it (and `octomaton.dev/tags: v*` where it also releases versions, [versioned releases](releases.md); `octomaton.dev/organization-pipelines` where an organization pipeline may use it from any branch, [organization pipelines on restricted ServiceAccounts](organization-pipeline-accounts.md)). The annotations sit on the identity, in `delivery`, where a pull request can't change them, and they are the only Octomaton settings outside `.octomaton.yaml`.
+**Decision**: each repository runs in a namespace of its own, `ci-<repository>`. Tekton's default ServiceAccount there, `pipeline`, holds no Google Cloud role. A pipeline that needs Google Cloud names a ServiceAccount of its own, whose Workload Identity principal holds the roles, and one that publishes is annotated `octomaton.dev/branches: main`, which Octomaton enforces: no other branch's run may use it (and `octomaton.dev/tags: v*` where it also releases versions, [versioned releases](releases.md); `octomaton.dev/organization-pipelines` where an organization pipeline may use it from any branch, [organization pipelines on restricted ServiceAccounts](organization-pipeline-accounts.md)). The annotations sit on the identity, in `kfirs/infra`, where a pull request can't change them, and they are the only Octomaton settings outside `.octomaton.yaml`.
 
 ```mermaid
 flowchart LR
@@ -124,7 +124,7 @@ flowchart LR
 | `ci-infra` | `ci-infra-plan` | none | none | reads the project, the state and the plan's credentials | infra's `ci` |
 | `ci-infra` | `ci-infra-apply` | `main` | none | administers what `terraform/gcp` manages | infra's `apply` ([Terraform plan and apply](../../infra/designs/terraform-plan-apply.md)) |
 
-Fin's `ci-fin-preview` and `ci-fin-ci`, and `ci-octomaton-ci`, carry no annotation, since pull requests' runs need them: what they write reaches only pull requests' environments, the tests site, behind the hub's sign-in, and pull requests' CI caches. Every grant: `infra`'s [IAM](../../infra/terraform/gcp.md#iam); what Octomaton may do in a tenant: ClusterRole [`octomaton-tenant`](deployment.md#rbac).
+Fin's `ci-fin-preview` and `ci-fin-ci`, and `ci-octomaton-ci`, carry no annotation, since pull requests' runs need them: what they write reaches only pull requests' environments, the tests site, behind the hub's sign-in, and pull requests' CI caches. Every grant: root `gcp` of `kfirs/infra` ([IAM](../../infra/terraform/gcp.md#iam)); what Octomaton may do in a tenant: ClusterRole [`octomaton-tenant`](deployment.md#rbac).
 
 ### ServiceAccount branches
 
@@ -201,7 +201,7 @@ flowchart LR
 | Skipped checks for path-filtered pipelines | Required checks can't deadlock on unrelated changes | Not reporting (blocks merges) |
 | Namespace per repository | Isolation of credentials and permissions | Shared CI namespace |
 | No Google Cloud role on `pipeline` | A run that names no ServiceAccount runs as `pipeline`, which Octomaton never checks | Annotating `pipeline`, which would refuse every pull request's run |
-| The branch restriction on the ServiceAccount, in `delivery` | Only Octomaton knows a run's branch, and a pull request can't change `delivery` | A list in `.octomaton.yaml` (a pull request edits it); a branch condition on the principal (GKE identities carry none); a namespace for runs from `main` (a repository has one namespace) |
+| The branch restriction on the ServiceAccount, in `kfirs/infra` | Only Octomaton knows a run's branch, and a pull request can't change `kfirs/infra` | A list in `.octomaton.yaml` (a pull request edits it); a branch condition on the principal (GKE identities carry none); a namespace for runs from `main` (a repository has one namespace) |
 | A ServiceAccount per publishing pipeline, `ci-<repository>-<pipeline>`; pipelines of one repository that need the same role on the same resource share one | Roles stay per pipeline. Artifact Registry grants per repository, so two pipelines that push to the same one would each hold the same role on it | One shared name in every tenant; an account per pipeline whatever its role |
 | Unstructured objects + dynamic client | Avoids the heavy Tekton Go module; only a few status fields are read | Tekton typed clients |
 | Leader election for the reconciler only | Any replica can take webhooks; one writer updates check runs | Single replica without election |
@@ -220,7 +220,7 @@ flowchart LR
   separate repositories, and within a namespace a ServiceAccount annotated `octomaton.dev/branches` is refused to every
   other branch's run but those of the organization pipelines its `octomaton.dev/organization-pipelines` lists, which
   are read at default branches ([ServiceAccount branches](#serviceaccount-branches)). A new ServiceAccount, annotated or not, has no
-  role until `infra` grants one, since roles bind to named principals.
+  role until `kfirs/infra` grants one, since roles bind to named principals.
 
 ## Rollout
 

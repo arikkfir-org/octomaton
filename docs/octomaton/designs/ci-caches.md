@@ -39,7 +39,7 @@ flowchart LR
 
 `ci` runs as `ci-octomaton-ci` instead of the tenant's `pipeline`, which must hold no Google Cloud role since any run
 can name it; `main` keeps `ci-octomaton-release`. The ServiceAccounts are `kfirs/infra`'s
-([CI tenants](https://cobranch.app/kfirs/infra/blob/main/docs/designs/ci-tenants.md)), the bucket and grants `infra`'s
+([CI tenants](https://cobranch.app/kfirs/infra/blob/main/docs/designs/ci-tenants.md)), the bucket and grants its root `gcp`'s
 ([buckets](../../infra/terraform/gcp.md#buckets), [IAM](../../infra/terraform/gcp.md#iam)).
 
 | ServiceAccount | Branches | Bucket `arikkfir-octomaton-ci-cache` |

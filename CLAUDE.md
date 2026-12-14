@@ -111,7 +111,8 @@
   images of a commit of `main`, and a host that follows `main` runs those of whatever commit it is at.
 - `octomaton` runs two replicas, spread over nodes, with a PodDisruptionBudget (`maxUnavailable: 1`). It needs no
   single-replica guard: every replica serves webhooks, and only the Lease holder reports, schedules and cleans up. The
-  Go import page isn't here: `delivery`'s `go-import` serves it with every hub module domain's.
+  Go import page isn't here: `kfirs/infra`'s `go-import` serves it with every hub module domain's
+  ([design](https://cobranch.app/kfirs/infra/blob/main/docs/designs/go-import-pages.md)).
 - `octomaton-logs` runs one replica, with a PodDisruptionBudget of `maxUnavailable: 1` and
   `unhealthyPodEvictionPolicy: AlwaysAllow`, so a drain evicts it even while it isn't ready: while it restarts, only the
   logs of pods already gone fail to show. Both Deployments roll out by surging (`maxSurge: 1`,

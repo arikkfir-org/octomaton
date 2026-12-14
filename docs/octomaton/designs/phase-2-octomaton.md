@@ -103,7 +103,7 @@ flowchart LR
   M -->|"Workload Identity"| G[("its bucket, repository or project roles")]
 ```
 
-- `delivery` creates each tenant (`platform/ci-tenants`): the namespace, `pipeline`, `docs-reader` and `docs-publisher` for the docs site, the reviewer's objects, the repository's own ServiceAccounts, and RoleBinding `octomaton` to ClusterRole `octomaton-tenant`. `infra` grants the roles. Onboarding a repository is a change to both.
+- `kfirs/infra` creates each tenant (root `ci-tenants`): the namespace, `pipeline`, `docs-reader` and `docs-publisher` for the docs site, the reviewer's objects, the repository's own ServiceAccounts, and RoleBinding `octomaton` to ClusterRole `octomaton-tenant`; its root `gcp` grants the roles. Onboarding a repository is a change to both roots.
 - Octomaton's own identity creates `PipelineRun`s and token Secrets only in tenant namespaces, and watches runs cluster-wide.
 - Tekton's default pod template schedules runs onto node pool `ci`.
 

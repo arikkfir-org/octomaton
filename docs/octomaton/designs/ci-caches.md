@@ -80,9 +80,12 @@ them.
 
 ## Rollout
 
-1. `infra` (now root `gcp` of `kfirs/infra`): the bucket, with its lifecycle, and its grants. Applied on merge. Until then, restore and save log that
+How it rolled out. Cobranch's delivery of `kfirs/infra` now applies the bucket and grants (root `gcp`) and the
+ServiceAccount (root `ci-tenants`), where `infra` and Argo CD did then.
+
+1. `infra`: the bucket, with its lifecycle, and its grants. Applied on merge. Until then, restore and save log that
    they can't reach it, and the runs pass.
-2. `delivery` (since 2026-12-14 root `ci-tenants` of `kfirs/infra`): ServiceAccount `ci-octomaton-ci` in tenant `ci-octomaton`. Until Argo CD syncs it, a run that names it
+2. `delivery`: ServiceAccount `ci-octomaton-ci` in tenant `ci-octomaton`. Until Argo CD syncs it, a run that names it
    is created and Tekton fails it before any step.
 3. `octomaton`: this design, `ci` as `ci-octomaton-ci` with `restore` and `save`, `main` with `restore`, ko's binary,
    `warm` and `save`. Its own `ci` needs step 2 first. `main`'s first run after the merge saves `main`'s cache.

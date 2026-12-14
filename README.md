@@ -671,7 +671,7 @@ configuration.
 ## Development
 
 The module path is `octomaton.dev`: `https://octomaton.dev` answers `go get` with a `go-import` tag pointing at this
-repository (served by `delivery`'s `go-import`, which answers for every hub module domain), so the linter installs with:
+repository (served by the hub's `go-import`, which answers for every hub module domain), so the linter installs with:
 
 ```bash
 go install octomaton.dev/cmd/octomaton-lint@latest

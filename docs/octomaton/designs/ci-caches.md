@@ -38,8 +38,8 @@ flowchart LR
 ## Identities
 
 `ci` runs as `ci-octomaton-ci` instead of the tenant's `pipeline`, which must hold no Google Cloud role since any run
-can name it; `main` keeps `ci-octomaton-release`. The ServiceAccounts are `delivery`'s
-([CI tenants](../../delivery/platform.md#ci-tenants)), the bucket and grants `infra`'s
+can name it; `main` keeps `ci-octomaton-release`. The ServiceAccounts are `kfirs/infra`'s
+([CI tenants](https://cobranch.app/kfirs/infra/blob/main/docs/designs/ci-tenants.md)), the bucket and grants its root `gcp`'s
 ([buckets](../../infra/terraform/gcp.md#buckets), [IAM](../../infra/terraform/gcp.md#iam)).
 
 | ServiceAccount | Branches | Bucket `arikkfir-octomaton-ci-cache` |
@@ -79,6 +79,9 @@ nothing secret: Go's build outputs and the modules `go.sum` names, which Go chec
 them.
 
 ## Rollout
+
+How it rolled out. Cobranch's delivery of `kfirs/infra` now applies the bucket and grants (root `gcp`) and the
+ServiceAccount (root `ci-tenants`), where `infra` and Argo CD did then.
 
 1. `infra`: the bucket, with its lifecycle, and its grants. Applied on merge. Until then, restore and save log that
    they can't reach it, and the runs pass.

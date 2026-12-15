@@ -127,7 +127,7 @@ What an installation provides, in the order a new host meets it. This is the REA
 | A route from the webhook's URL to Service `octomaton` port 80, `POST /github/hooks` only | HTTPRoute on `traefik/public`, listener `octomaton-dev` | HTTPRoute on the shared Gateway |
 | Network admission: who reaches each Service | NetworkPolicies `octomaton` and `octomaton-logs` | Its own |
 | Cloud identity for each ServiceAccount, with the roles the README names (telemetry for both; the log view for `octomaton-logs`) | `infra`'s Workload Identity principals and grants | Its infrastructure repository |
-| The Dashboard's external logs URL, when `octomaton-logs` runs | `delivery`'s TektonConfig: `http://octomaton-logs.octomaton.svc.cluster.local/logs` | Its Tekton configuration |
+| The Dashboard's external logs URL, when `octomaton-logs` runs | TektonConfig `config`, in root `tekton` of `kfirs/infra` on cobranch.app ([Tekton](https://cobranch.app/kfirs/infra/blob/main/docs/designs/tekton.md)): `http://octomaton-logs.octomaton.svc.cluster.local/logs` | Its Tekton configuration |
 | An admission boundary for what `deploy/` may create, if the host wants one | AppProject `octomaton` | AppProject `octomaton`, pinned commit |
 | Validation of `deploy/` as the host renders it | `delivery`'s `ci` renders Application `octomaton`'s source with its kustomize options ([CI](#ci)) | Its own CI |
 

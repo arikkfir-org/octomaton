@@ -86,7 +86,7 @@ sequenceDiagram
 3. `delivery`: Application `octomaton` tags `octomaton/octomaton-logs` with `${ARGOCD_APP_REVISION_SHORT}`, and TektonConfig sets the Dashboard's external logs to `http://octomaton-logs.octomaton.svc.cluster.local/logs`. Until the next step, the Dashboard's fallback fails as reading the pod does.
 4. `octomaton`: this change merges. `main` publishes both images, and Argo CD deploys `octomaton-logs` with the commit's tag.
 
-To roll back, unset the Dashboard's external logs URL in `delivery`: logs of pods that are gone read "Unable to fetch log" again.
+To roll back, unset the Dashboard's external logs URL in TektonConfig `config`, now in root `tekton` of [`kfirs/infra`](https://cobranch.app/kfirs/infra) on cobranch.app: logs of pods that are gone read "Unable to fetch log" again.
 
 ## Open questions
 

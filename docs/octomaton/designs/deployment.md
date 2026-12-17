@@ -6,8 +6,8 @@ Namespace, the server's identity and RBAC, the server and its Service, and in `d
 host that wants it. Nothing in either names a host. The images are untagged, for the host to tag with the commit it
 deploys, and the servers read their settings from ConfigMaps and a Secret the host writes, by name. What a host
 provides, and how: the README's [Hosting Octomaton](https://github.com/arikkfir-org/octomaton#hosting-octomaton); why
-the base is cut where it is: [host-agnostic Octomaton](host-agnostic.md). The hub's installation is `delivery`'s
-([hosting Octomaton](../../delivery/designs/octomaton.md)). Pull requests:
+the base is cut where it is: [host-agnostic Octomaton](host-agnostic.md). The hub's installation is root `octomaton` of
+`kfirs/infra` on cobranch.app ([design](https://cobranch.app/kfirs/infra/blob/main/docs/designs/octomaton.md)). Pull requests:
 [octomaton#8](https://github.com/arikkfir-org/octomaton/pull/8),
 [delivery#10](https://github.com/arikkfir-org/delivery/pull/10) (manifests with the code);
 [delivery#33](https://github.com/arikkfir-org/delivery/pull/33),
@@ -88,7 +88,7 @@ What each grant is for: the README's [deployment](https://github.com/arikkfir-or
 Both servers read environment variables only. What each variable means, and the defaults of those left unset: the
 README's [server configuration](https://github.com/arikkfir-org/octomaton#server-configuration) and
 [step logs server](https://github.com/arikkfir-org/octomaton#archived-step-logs-octomaton-logs). The values are the
-host's ([the hub's](../../delivery/designs/octomaton.md#settings)).
+host's ([the hub's](https://cobranch.app/kfirs/infra/blob/main/docs/designs/octomaton.md#settings)).
 
 | Source | `octomaton` | `octomaton-logs` |
 | --- | --- | --- |
@@ -108,7 +108,7 @@ failure a host sees for a forgotten object, rather than a server running on defa
 | `octomaton` | `POST /github/hooks`, which the host's route exposes at the App's webhook URL; `GET /healthz` and `GET /readyz`, the probes. All on 8080 |
 | `octomaton-logs` | `GET /logs/<namespace>/<pod>/<container>?startTime=…&completionTime=…`, which the host's Tekton Dashboard calls; `GET /healthz` and `GET /readyz`, the probes. All on 8080 |
 | Check links | `<OCTOMATON_TEKTON_DASHBOARD_URL>/#/namespaces/<namespace>/pipelineruns/<name>`; none when unset |
-| Telemetry | JSON logs on stdout; metrics and traces through the Google Telemetry API when a GCP metadata server answers, as the identity the host binds to each ServiceAccount, else nothing. The roles the hub grants: [hosting Octomaton](../../delivery/designs/octomaton.md) |
+| Telemetry | JSON logs on stdout; metrics and traces through the Google Telemetry API when a GCP metadata server answers, as the identity the host binds to each ServiceAccount, else nothing. The roles the hub grants: [the hub's installation](https://cobranch.app/kfirs/infra/blob/main/docs/designs/octomaton.md) |
 
 ## Decisions
 
@@ -121,7 +121,7 @@ failure a host sees for a forgotten object, rather than a server running on defa
 | `octomaton-logs` is `deploy/logs/` | Its own workload on purpose, which a host may not want; a second Application needs no overlay | Part of the base, scaled to zero; a Kustomize component |
 | Plain Kustomize, not a Helm chart | Argo CD's image override and patches reach a Kustomization directly, and a host without Argo CD has `kustomize edit set image` | A chart |
 | `deploy/` holds the Namespace, with the restricted Pod Security Standard | Octomaton's pods meet it, and the deployment states it with the code; a host adds labels with a patch | `CreateNamespace` with `managedNamespaceMetadata` in the host (a Namespace in the source overwrites it) |
-| The hub's Application stays in `delivery`, with a project of its own | The host decides what runs in its cluster and where; the octomaton repository decides how. The hub's project keeps the version it pins in namespace `octomaton` and Octomaton's own cluster objects | Moving the Application here; project `default` |
+| The hub's installation stays in the hub's repository: `delivery`'s Application then, root `octomaton` of `kfirs/infra` now | The host decides what runs in its cluster and where; the octomaton repository decides how | Moving it here |
 
 ## Security and failure modes
 
@@ -133,14 +133,15 @@ failure a host sees for a forgotten object, rather than a server running on defa
   changes first.
 - A rename in `deploy/` of an object a host patches or reads by name (the Namespace, a ServiceAccount, a Deployment,
   Service `octomaton`) breaks that host silently where kustomize skips the patch, or loudly where the host's CI renders
-  `deploy/` with its options ([the hub's](../../delivery/designs/octomaton.md#ci)). It is a breaking change for every
-  host and says so in its pull request.
+  `deploy/` with its options. The hub's doesn't: nothing renders its root before its delivery. It is a breaking change
+  for every host and says so in its pull request.
 - A host that follows `main` hears of a commit before `main` has published its images. The new pod waits in
   `ImagePullBackOff` while the old ones keep serving: the rollout surges, so it starts a new pod before it stops an old
   one. The Application shows `Progressing`, and `Degraded` once the Deployment's 10-minute progress deadline passes,
   until the images arrive. If `main` fails, re-run it or merge a fix.
 - A version that breaks Octomaton breaks CI for every repository its host serves, its own fix included. The hub
-  reverts its bump in `delivery` with the admin bypass, and Argo CD rolls back to the previous version.
+  reverts its bump with a `kfirs/infra` branch, whose checks don't run on Octomaton, and its delivery rolls back to the
+  previous version.
 
 ## Rollout
 

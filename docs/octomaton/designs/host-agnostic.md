@@ -119,7 +119,7 @@ What an installation provides, in the order a new host meets it. This is the REA
 
 | The host provides | How the hub does it | How a second host does it |
 | --- | --- | --- |
-| A GitHub App with the [permissions and events the README lists](https://github.com/arikkfir-org/octomaton#github-app), installed where Octomaton serves, its webhook at `https://<host>/github/hooks` | App `octomaton-dev`, created by hand ([the hub's installation](https://cobranch.app/kfirs/infra/blob/main/docs/designs/octomaton.md#the-github-app)) | An App of its own |
+| A GitHub App with the [permissions and events the README lists](https://github.com/arikkfir-org/octomaton#github-app), installed where Octomaton serves, its webhook at `https://<host>/github/hooks` | App `octomaton-dev`, created by hand ([the hub's installation](https://cobranch.app/kfirs/infra/blob/main/docs/designs/octomaton.md#user-content-the-github-app)) | An App of its own |
 | Secret `octomaton-github` in namespace `octomaton`, keys `app-id`, `private-key`, `webhook-secret` | An ExternalSecret on `gcp-secret-manager`, values in Secret Manager | An ExternalSecret on its own store, values in Secret Manager |
 | ConfigMap `octomaton`: the [server's settings](https://github.com/arikkfir-org/octomaton#server-configuration); `OCTOMATON_GITHUB_ALLOWED_OWNERS` required | `arikkfir-org`, `https://tekton.dev.kfirs.com`, Argo CD's webhook, `tooling` | Its own owner and Dashboard URL, Argo CD's webhook, its organization repository |
 | `deploy/` applied as written, at a commit of its choosing, the image tagged | Root `octomaton` of `kfirs/infra`: a remote base at a version's tag, the same tag on the image | Application `octomaton`, a pinned commit, the same tag expression |

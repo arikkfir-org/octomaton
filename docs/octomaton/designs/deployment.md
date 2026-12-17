@@ -88,7 +88,7 @@ What each grant is for: the README's [deployment](https://github.com/arikkfir-or
 Both servers read environment variables only. What each variable means, and the defaults of those left unset: the
 README's [server configuration](https://github.com/arikkfir-org/octomaton#server-configuration) and
 [step logs server](https://github.com/arikkfir-org/octomaton#archived-step-logs-octomaton-logs). The values are the
-host's ([the hub's](https://cobranch.app/kfirs/infra/blob/main/docs/designs/octomaton.md#settings)).
+host's ([the hub's](https://cobranch.app/kfirs/infra/blob/main/docs/designs/octomaton.md#user-content-settings)).
 
 | Source | `octomaton` | `octomaton-logs` |
 | --- | --- | --- |

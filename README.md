@@ -745,7 +745,7 @@ Octomaton is released two ways, both from `main` and both by Octomaton itself
 vet, race tests, build) on pull requests and in the merge queue, `main` on pushes to `main` and `tag` on version tags.
 `main` publishes the images `octomaton` and `octomaton-logs` to `me-west1-docker.pkg.dev/arikkfir/octomaton/`, a
 public repository of Octomaton's own
-([Artifact Registry](https://docs.dev.kfirs.com/infra/terraform/gcp.md#artifact-registry)), so any installation pulls
+([Artifact Registry](https://cobranch.app/kfirs/infra/blob/main/docs/terraform/gcp.md#user-content-artifact-registry)), so any installation pulls
 a release without a grant. Which release an installation runs is the host's choice
 ([installing Octomaton](docs/octomaton/installation.md)).
 

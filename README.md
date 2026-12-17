@@ -86,8 +86,8 @@ Step by step, with the commands: [installing Octomaton](docs/octomaton/installat
 Both Deployments restart when their ConfigMap or Secret changes (Reloader's `reloader.stakater.com/auto`), where the
 host runs Reloader. A missing ConfigMap or Secret holds the pod in `CreateContainerConfigError` until the host provides
 it; an empty `OCTOMATON_GITHUB_ALLOWED_OWNERS` exits the server at startup. The hub's installation, as one worked
-example: [hosting Octomaton](https://github.com/arikkfir-org/delivery/blob/main/docs/delivery/designs/octomaton.md) in
-`arikkfir-org/delivery`; the design behind the split:
+example: root `octomaton` of repository `kfirs/infra` on cobranch.app ([its design](https://cobranch.app/kfirs/infra/blob/main/docs/designs/octomaton.md)); the design behind the
+split:
 [host-agnostic Octomaton](docs/octomaton/designs/host-agnostic.md).
 
 ## Repository configuration (`.octomaton.yaml`)

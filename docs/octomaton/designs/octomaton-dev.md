@@ -3,8 +3,9 @@
 **Goal**: give Octomaton an identity of its own. `octomaton.dev` carries the Go module path and names Octomaton's
 labels and configuration API group, independently of any host's domain; the hub also serves the hub's GitHub App's
 webhook on it. What Octomaton needs of any App: the README's
-[GitHub App](https://github.com/arikkfir-org/octomaton#github-app). The hub's App, the traffic through its gateway and
-the Go import page it serves: `delivery`'s [hosting Octomaton](../../delivery/designs/octomaton.md). Migration from
+[GitHub App](https://github.com/arikkfir-org/octomaton#github-app). The hub's App and the traffic through its gateway: the
+hub's [installation](https://cobranch.app/kfirs/infra/blob/main/docs/designs/octomaton.md). The Go import page it serves:
+[Go import pages](https://cobranch.app/kfirs/infra/blob/main/docs/designs/go-import-pages.md). Migration from
 Octomatron: `delivery`'s [rename runbook](../../delivery/runbooks/octomaton-rename.md).
 
 ## Go module resolution
@@ -30,7 +31,7 @@ sequenceDiagram
 | --- | --- | --- |
 | Octomaton's names live under `octomaton.dev`: webhook, Go module, labels `octomaton.dev/…`, API group `octomaton.dev/v1` | Octomaton is a product; `kfirs.com/` names belong to the hub, the way Google's labels use `google.com/` rather than Alphabet's domain | `octomaton.kfirs.com/…` labels, a webhook under `dev.kfirs.com` |
 | Module path `octomaton.dev` | Short, owned, and independent of where the repository lives; `go install` works through the `go-import` tag | `github.com/arikkfir-org/octomaton` (imports follow repository renames); `octo` (not installable, and dotless paths are reserved for the standard library) |
-| The hub serves the domain | Cloud DNS, cert-manager and the public gateway already exist; everything stays in Terraform and Argo CD ([hosting Octomaton](../../delivery/designs/octomaton.md)) | GitHub Pages |
+| The hub serves the domain | Cloud DNS, cert-manager and the public gateway already exist; everything stays in Terraform and the hub's delivery ([the hub's installation](https://cobranch.app/kfirs/infra/blob/main/docs/designs/octomaton.md)) | GitHub Pages |
 | One host, two backends | The webhook stays the only path that reaches Octomaton; the rest is a static answer | A separate webhook host |
 | Caddy, the hub's one `go-import` for every module domain ([design](https://cobranch.app/kfirs/infra/blob/main/docs/designs/go-import-pages.md)) | No code to maintain; one workload answers for every hub module domain | Serving the tag from Octomaton itself; a Caddy of Octomaton's own in its namespace, which it ran until October 2026 |
 | A certificate and listener of its own | A problem with the new domain can't block renewal of the `*.kfirs.com` certificate | A SAN on the wildcard certificate |

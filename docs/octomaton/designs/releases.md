@@ -17,8 +17,9 @@ Octomaton became a product other clusters host ([host-agnostic Octomaton](host-a
 page that says how to install and upgrade. Until now the only names were short SHAs, the list was `git log`, and the
 installation guide was the README's contract table, which says what a host provides but not in which order or with
 which commands. The reviewer image's `main` tag keeps following `main`. The hub's Argo CD Applications followed `main`
-too until the first version, `v0.0.1`, which they now pin ([hosting Octomaton](../../delivery/designs/octomaton.md)):
-a later version reaches the hub through a pull request in `delivery` that bumps it.
+too until the first version, `v0.0.1`, and pinned versions after it. Root `octomaton` of `kfirs/infra` on cobranch.app
+now holds the hub's pin ([design](https://cobranch.app/kfirs/infra/blob/main/docs/designs/octomaton.md)): a later version reaches the hub through a `kfirs/infra` branch
+that bumps it.
 
 ## Design
 

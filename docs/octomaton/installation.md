@@ -3,7 +3,8 @@
 Octomaton is a GitHub App that runs Tekton pipelines, hosted in a Kubernetes cluster of your own. This page installs
 it from nothing to a first green check, in the order the pieces depend on each other. The contract behind each step,
 every setting and every permission: the [README](https://github.com/arikkfir-org/octomaton#hosting-octomaton). A
-worked example, with Argo CD: the hub's [hosting Octomaton](../delivery/designs/octomaton.md).
+worked example: the hub's root `octomaton` of `kfirs/infra` on cobranch.app, the kustomization of step 3 with the hub's
+patches ([its design](https://cobranch.app/kfirs/infra/blob/main/docs/designs/octomaton.md)).
 
 ```mermaid
 flowchart LR
@@ -106,8 +107,8 @@ kubectl -n octomaton rollout status deployment/octomaton
 ```
 
 With Argo CD, an Application whose source is `deploy` of `https://github.com/arikkfir-org/octomaton` at
-`targetRevision: vX.Y.Z`, with `kustomize.images` setting the same tag and `kustomize.patches` for your additions,
-as the hub's [Application `octomaton`](../delivery/designs/octomaton.md) does. Either way, never edit `deploy/`'s
+`targetRevision: vX.Y.Z`, with `kustomize.images` setting the same tag and `kustomize.patches` for your additions.
+Either way, never edit `deploy/`'s
 objects themselves: a host adds to them, so that the next release applies cleanly.
 
 What you get: Namespace `octomaton` (the restricted Pod Security Standard enforced), ServiceAccount `octomaton` and its

@@ -122,7 +122,7 @@ flowchart LR
 | `ci-fin` | `ci-fin-preview` | none | none | writes repository `previews`, reads the CI cache | fin's `preview` |
 | `ci-fin` | `ci-fin-ci` | none | none | creates reports under `reports/fin/` of `arikkfir-tests`, reads client `fin-e2e`'s secret and the CI cache | fin's `ci` and `e2e` |
 
-Fin's `ci-fin-preview` and `ci-fin-ci`, and `ci-octomaton-ci`, carry no annotation, since pull requests' runs need them: what they write reaches only pull requests' environments, the tests site, behind the hub's sign-in, and pull requests' CI caches. Every grant: root `gcp` of `kfirs/infra` ([IAM](https://cobranch.app/kfirs/infra/blob/main/docs/terraform/gcp.md#iam)); what Octomaton may do in a tenant: ClusterRole [`octomaton-tenant`](deployment.md#rbac).
+Fin's `ci-fin-preview` and `ci-fin-ci`, and `ci-octomaton-ci`, carry no annotation, since pull requests' runs need them: what they write reaches only pull requests' environments, the tests site, behind the hub's sign-in, and pull requests' CI caches. Every grant: root `gcp` of `kfirs/infra` ([IAM](https://cobranch.app/kfirs/infra/blob/main/docs/terraform/gcp.md#user-content-iam)); what Octomaton may do in a tenant: ClusterRole [`octomaton-tenant`](deployment.md#rbac).
 
 ### ServiceAccount branches
 

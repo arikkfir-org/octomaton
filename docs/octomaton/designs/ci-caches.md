@@ -32,7 +32,7 @@ flowchart LR
 | Warm-up | `main`'s step `warm`, after the images and before `save`, builds what `ci` builds, as `ci` builds it: `go run ./cmd/octomaton-lint`, `go vet ./...`, the tests with `-race` (linked, never run) and `CGO_ENABLED=0 go build -trimpath ./cmd/...`, ko's flags. `GOFLAGS=-mod=readonly` in both, since Go keys each package it compiles on its flags. A warm-up that fails is logged, and the run goes on |
 | ko | `main` runs ko's release binary, at the Makefile's version, checked against its pinned SHA-256: built with `go run`, its modules and packages would fill the caches, and the trim by `go.sum` would delete its modules on every run. ko builds with the run's `GOCACHE`, so the images compile only what the commit changed |
 | Size | Unpacked, the caches hold about 3.9 GB of builds (the images', vet's and the race-built tests' variants of every package, Kubernetes' and Google Cloud's clients included) and 200 MB of modules: about 940 MiB as an archive. Restoring one took 33 s and saving one 64 s in a simulation, against about four minutes of downloads and compiling without one |
-| Expiry | The bucket deletes an object 14 days after it was written ([buckets](https://cobranch.app/kfirs/infra/blob/main/docs/terraform/gcp.md#buckets)): a pull request's archive after its last push, `main`'s after a fortnight without a push to `main`. The next run then builds from `main`'s, or from scratch |
+| Expiry | The bucket deletes an object 14 days after it was written ([buckets](https://cobranch.app/kfirs/infra/blob/main/docs/terraform/gcp.md#user-content-buckets)): a pull request's archive after its last push, `main`'s after a fortnight without a push to `main`. The next run then builds from `main`'s, or from scratch |
 | Tests | They run every time (`go test -count=1`), whatever the cache holds: Go would otherwise reuse a passing result it finds there |
 
 ## Identities
@@ -40,7 +40,7 @@ flowchart LR
 `ci` runs as `ci-octomaton-ci` instead of the tenant's `pipeline`, which must hold no Google Cloud role since any run
 can name it; `main` keeps `ci-octomaton-release`. The ServiceAccounts are `kfirs/infra`'s
 ([CI tenants](https://cobranch.app/kfirs/infra/blob/main/docs/designs/ci-tenants.md)), the bucket and grants its root `gcp`'s
-([buckets](https://cobranch.app/kfirs/infra/blob/main/docs/terraform/gcp.md#buckets), [IAM](https://cobranch.app/kfirs/infra/blob/main/docs/terraform/gcp.md#iam)).
+([buckets](https://cobranch.app/kfirs/infra/blob/main/docs/terraform/gcp.md#user-content-buckets), [IAM](https://cobranch.app/kfirs/infra/blob/main/docs/terraform/gcp.md#user-content-iam)).
 
 | ServiceAccount | Branches | Bucket `arikkfir-octomaton-ci-cache` |
 | --- | --- | --- |

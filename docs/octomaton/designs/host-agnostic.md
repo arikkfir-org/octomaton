@@ -5,9 +5,10 @@ needs: the servers, their images, and `deploy/`, the Kubernetes objects of an in
 host. What a host decides, the host provides in its own repository, under the contract the README states: the GitHub
 App and its credentials, the servers' settings, how the webhook reaches `octomaton`, which pods may talk to either
 server, where the pods run, the cloud identities and grants, and the Tekton Dashboard's external logs. The hub's
-provision is `delivery`'s (its deployment of Octomaton) and `tooling`'s (the reviewer's image); a second host's is
-its own repository's. Octomaton's CI validates `deploy/` as written and nothing of any host; each host validates its
-own rendering. Context and the pieces that move: [below](#context); the slices: [plan](#plan).
+provision is root `octomaton` of `kfirs/infra` on cobranch.app (its deployment of Octomaton, which `delivery`'s Argo CD
+did until 2026-12-17; [design](https://cobranch.app/kfirs/infra/blob/main/docs/designs/octomaton.md)) and `tooling`'s (the reviewer's image); a second host's is its own
+repository's. Octomaton's CI validates `deploy/` as written and nothing of any host. A host that wants its own
+rendering checked checks it in its own CI; the hub no longer does. Context and the pieces that move: [below](#context); the slices: [plan](#plan).
 
 ## Context
 
@@ -103,7 +104,7 @@ missing Secret `octomaton-github` does today, until the host provides it.
 
 Everything else leaves `deploy/` for the host's repository, unchanged in content for the hub:
 
-| Leaves | Hub (`delivery`, `platform/octomaton/manifests`) | A second host |
+| Leaves | Hub (`delivery`'s `platform/octomaton/manifests` then, root `octomaton` of `kfirs/infra` now) | A second host |
 | --- | --- | --- |
 | ConfigMap `octomaton` | The hub's values, today's | The values its patches set |
 | ConfigMap `octomaton-logs` | `OCTOMATON_LOGS_VIEW`, `_CLUSTER`, `_LOCATION`, today's | Its view, cluster and location |
@@ -118,18 +119,18 @@ What an installation provides, in the order a new host meets it. This is the REA
 
 | The host provides | How the hub does it | How a second host does it |
 | --- | --- | --- |
-| A GitHub App with the [permissions and events the README lists](https://github.com/arikkfir-org/octomaton#github-app), installed where Octomaton serves, its webhook at `https://<host>/github/hooks` | App `octomaton-dev`, created by hand ([the hub's installation](../../delivery/designs/octomaton.md#the-github-app)) | An App of its own |
+| A GitHub App with the [permissions and events the README lists](https://github.com/arikkfir-org/octomaton#github-app), installed where Octomaton serves, its webhook at `https://<host>/github/hooks` | App `octomaton-dev`, created by hand ([the hub's installation](https://cobranch.app/kfirs/infra/blob/main/docs/designs/octomaton.md#the-github-app)) | An App of its own |
 | Secret `octomaton-github` in namespace `octomaton`, keys `app-id`, `private-key`, `webhook-secret` | An ExternalSecret on `gcp-secret-manager`, values in Secret Manager | An ExternalSecret on its own store, values in Secret Manager |
 | ConfigMap `octomaton`: the [server's settings](https://github.com/arikkfir-org/octomaton#server-configuration); `OCTOMATON_GITHUB_ALLOWED_OWNERS` required | `arikkfir-org`, `https://tekton.dev.kfirs.com`, Argo CD's webhook, `tooling` | Its own owner and Dashboard URL, Argo CD's webhook, its organization repository |
-| `deploy/` applied as written, at a commit of its choosing, the image tagged | Application `octomaton`, a version's tag (`targetRevision: v0.0.1`), the same tag on the image | Application `octomaton`, a pinned commit, the same tag expression |
-| Optionally `deploy/logs/` the same way, with ConfigMap `octomaton-logs`: the [step logs server's settings](https://github.com/arikkfir-org/octomaton#archived-step-logs-octomaton-logs) | Application `octomaton-logs`; view `_Default` of project `arikkfir`, cluster `hub`, `me-west1-a` | Application `octomaton-logs`; its view, cluster and region |
-| Additions through kustomize options: labels, annotations, node placement | `kfirs.com/public-ingress`, node pool `system` | ServiceAccount annotations, node selectors |
+| `deploy/` applied as written, at a commit of its choosing, the image tagged | Root `octomaton` of `kfirs/infra`: a remote base at a version's tag, the same tag on the image | Application `octomaton`, a pinned commit, the same tag expression |
+| Optionally `deploy/logs/` the same way, with ConfigMap `octomaton-logs`: the [step logs server's settings](https://github.com/arikkfir-org/octomaton#archived-step-logs-octomaton-logs) | The same root; view `_Default` of project `arikkfir`, cluster `hub`, `me-west1-a` | Application `octomaton-logs`; its view, cluster and region |
+| Additions through kustomize: labels, annotations, node placement | The root's patches: `kfirs.com/public-ingress`, node pool `system` | ServiceAccount annotations, node selectors |
 | A route from the webhook's URL to Service `octomaton` port 80, `POST /github/hooks` only | HTTPRoute on `traefik/public`, listener `octomaton-dev` | HTTPRoute on the shared Gateway |
 | Network admission: who reaches each Service | NetworkPolicies `octomaton` and `octomaton-logs` | Its own |
 | Cloud identity for each ServiceAccount, with the roles the README names (telemetry for both; the log view for `octomaton-logs`) | `infra`'s Workload Identity principals and grants | Its infrastructure repository |
 | The Dashboard's external logs URL, when `octomaton-logs` runs | TektonConfig `config`, in root `tekton` of `kfirs/infra` on cobranch.app ([Tekton](https://cobranch.app/kfirs/infra/blob/main/docs/designs/tekton.md)): `http://octomaton-logs.octomaton.svc.cluster.local/logs` | Its Tekton configuration |
-| An admission boundary for what `deploy/` may create, if the host wants one | AppProject `octomaton` | AppProject `octomaton`, pinned commit |
-| Validation of `deploy/` as the host renders it | `delivery`'s `ci` renders Application `octomaton`'s source with its kustomize options ([CI](#ci)) | Its own CI |
+| An admission boundary for what `deploy/` may create, if the host wants one | None: the root's delivery applies what the version holds | AppProject `octomaton`, pinned commit |
+| Validation of `deploy/` as the host renders it | None: nothing renders the root before its delivery. `delivery`'s `ci` did, while Argo CD applied it ([CI](#ci)) | Its own CI |
 
 Nothing in the contract names a gateway implementation, a secret store, a network policy engine, a node pool or a
 cloud. The two cloud-specific pieces, telemetry and `octomaton-logs`, already degrade: without a metadata server
@@ -158,7 +159,8 @@ Application whose source is Octomaton's `deploy/`, fetches that repository at th
 and renders it with the Application's kustomize options the way Argo CD does, failing a targeted patch that matches
 nothing (the probing `manifests.sh` does today, moved there). That check guards the right thing from the right
 place: a rename in Octomaton's `deploy/` fails `delivery`'s next pull request and the hub's bump, not Octomaton's
-every pull request. A second host does the same in its own CI when it bumps its pin.
+every pull request. A second host does the same in its own CI when it bumps its pin. The hub's check went with its
+Argo CD Applications on 2026-12-17: nothing renders root `octomaton` of `kfirs/infra` before its delivery.
 
 ### The reviewer's image
 
@@ -187,8 +189,8 @@ it: they describe one installation.
 | [pull request reviewers](pr-reviewer.md) | Keeps Octomaton's settings for a review bot, naming no reviewer or repository; the image and the hub's reviewer go to `tooling`'s [reviewer design](../../tooling/designs/pr-reviewer.md) |
 | [architecture](architecture.md), [principles](phase-2-octomaton.md), [retries](github-retries.md), [redaction](check-run-redaction.md), [Linear check](linear-check.md) | Unchanged: they describe the product |
 
-`delivery`'s new page is where the hub's values live, and other hub pages (`infra`'s IAM, `tooling`'s reviewer) link
-it instead of Octomaton's.
+`delivery`'s new page was where the hub's values lived, and other hub pages (`infra`'s IAM, `tooling`'s reviewer)
+linked it instead of Octomaton's. The page moved to `kfirs/infra` with the hub's installation ([design](https://cobranch.app/kfirs/infra/blob/main/docs/designs/octomaton.md)).
 
 ## Decisions
 
@@ -199,23 +201,22 @@ it instead of Octomaton's.
 | `octomaton-logs` is its own kustomization, `deploy/logs/` | Its own workload on purpose (only it holds a log-reading grant, and it serves only inside the cluster), and a host decides whether to run it at all; a second Application needs no overlay, and takes the same revision and image override as the first | Part of the base, scaled to zero by hosts that don't want it; a Kustomize component, which needs the host to write an overlay |
 | `OCTOMATON_GITHUB_ALLOWED_OWNERS` is required | An unset allow-list is a cluster that runs strangers' pipelines; both installations set it already | Keeping "empty serves everyone" for a public multi-tenant deployment nobody runs |
 | Objects move between Applications by name, under `Prune=false` first | Argo CD adopts an object its source names; the host's Application takes the objects over when Octomaton's stops naming them, and `Prune=false` guarantees that the hand-over can't delete them whichever Application synced last | Renaming the moved objects (two ExternalSecrets owning one Secret conflict; a second route competes with the first); removing before adding (minutes without the webhook's route and with the Secret gone) |
-| The as-deployed check moves to `delivery` | The options are `delivery`'s, so a mismatch is `delivery`'s to find; Octomaton's CI stops cloning a repository it has no business knowing | Keeping it in Octomaton with the host's repository as a parameter: still one host's check in the product's CI |
+| The as-deployed check moves to `delivery` (gone since 2026-12-17, with the hub's Argo CD Applications) | The options are `delivery`'s, so a mismatch is `delivery`'s to find; Octomaton's CI stops cloning a repository it has no business knowing | Keeping it in Octomaton with the host's repository as a parameter: still one host's check in the product's CI |
 | The reviewer's image moves to `tooling` | `tooling` owns the reviewer, runs the image and is the only consumer; Octomaton built it only for the pipelines it took to publish from `main`, which `tooling` runs on `main` too | A repository of its own for one Dockerfile |
 | The README leads with the contract | A host reads the README first, and today learns the hub's installation instead of what to provide | A separate `HOSTING.md`, one more page to keep in step |
 
 ## Security and failure modes
 
-- The second host's AppProject already bounds what a pinned `deploy/` may create; the hub's does the same for the version it pins. After
-  the split, both admit fewer kinds: no ConfigMap, ExternalSecret, HTTPRoute or NetworkPolicy from Octomaton's source.
-  The host's own objects never go through that project: in the hub they are `platform/octomaton/manifests`, which
-  the wrapper Application `octomaton-environment` deploys under project `default`, as it deploys the AppProject
-  itself. AppProject `octomaton` is never widened; it narrows, once `deploy/` stops naming the kinds.
+- The second host's AppProject already bounds what a pinned `deploy/` may create. After the split, it admits fewer
+  kinds: no ConfigMap, ExternalSecret, HTTPRoute or NetworkPolicy from Octomaton's source. The hub had such a project,
+  AppProject `octomaton`, until 2026-12-17. It has none now: root `octomaton` of `kfirs/infra` applies whatever the
+  version it pins holds, as a delivery account bound to `cluster-admin`. The bump's review is the only bound.
 - Moving the Secret's ExternalSecret: `creationPolicy: Owner` means the Secret is deleted with its ExternalSecret. The
   hand-over by name, under `Prune=false`, never deletes it; the slice order below holds that.
 - A host that forgets ConfigMap `octomaton` sees `CreateContainerConfigError` on its pods, not a server that starts
   with no allow-list.
-- `ci` here no longer fails when `delivery` renames something; `delivery`'s does. A second host's bump is checked by
-  its own CI. A rename in `deploy/` is therefore a breaking change for hosts and says so in its pull
+- `ci` here no longer fails when `delivery` renames something. `delivery`'s did, until the hub's installation left
+  Argo CD; nothing checks the hub's rendering now. A second host's bump is checked by its own CI. A rename in `deploy/` is therefore a breaking change for hosts and says so in its pull
   request.
 - Between slices 7 and 8 both repositories published the reviewer's image from the same Dockerfile and moved its
   `main` tag; since slice 8, `tooling` is its only publisher.

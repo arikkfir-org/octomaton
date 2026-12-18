@@ -9,7 +9,7 @@
 - Vendor- and user-neutral: nothing of Octomaton's (code, comments, tests, docs, commit messages, pull requests) names
   a customer, a vendor or a person, nor their repositories, hosts, Apps or tickets. Describe a need by its use, another
   installation as a second host, a person by their role, and use placeholder logins (`octocat`, `alice`) in examples
-  and tests. The hub's installation (`delivery`, `infra`, `tooling`, its registry and its review bot) stays named, as
+  and tests. The hub's installation (`kfirs/infra`, `tooling`, its registry and its review bot) stays named, as
   the rules below name it.
 - The only repository files Octomaton reads are the root `.octomaton.yaml` (the repository's own, and its owner's
   organization repository's), the PipelineRun files they reference, and the Pipeline, Task and StepAction files a
@@ -25,8 +25,8 @@
 - README.md is the contract for Octomaton's server configuration, `.octomaton.yaml` schema, template context,
   endpoints, App permissions and RBAC. `docs/octomaton/designs/deployment.md` documents `deploy/` as the base any host
   applies, and `host-agnostic.md` the contract a host meets; a host's installation is documented by the host. Change them with the code, in the same pull
-  request. A name, address, identity or permission is documented by the repository that creates it: what `delivery`,
-  `infra` or `kfirs/infra` creates (tenant namespaces, grants, secrets, hosts) comes from their pages, which Octomaton's pages link
+  request. A name, address, identity or permission is documented by the repository that creates it: what
+  `kfirs/infra` creates (tenant namespaces, grants, secrets, hosts) comes from its pages, which Octomaton's pages link
   rather than repeat. A change to one starts in the repository that creates it, and those that use it follow in the
   same unit of work. If a change needs a new or different value from another repository, say so; do not diverge
   silently.
@@ -119,7 +119,8 @@
 - `octomaton-logs` runs one replica, with a PodDisruptionBudget of `maxUnavailable: 1` and
   `unhealthyPodEvictionPolicy: AlwaysAllow`, so a drain evicts it even while it isn't ready: while it restarts, only the
   logs of pods already gone fail to show. Both Deployments roll out by surging (`maxSurge: 1`,
-  `maxUnavailable: 0`), and every workload in `deploy/` has a budget, as `delivery`'s rules require. Its ServiceAccount mounts no token (it calls no Kubernetes
+  `maxUnavailable: 0`), and every workload in `deploy/` has a budget, as `kfirs/infra`'s
+  [disruption budgets design](https://cobranch.app/kfirs/infra/blob/main/docs/designs/disruption-budgets.md) requires. Its ServiceAccount mounts no token (it calls no Kubernetes
   API) and reads Cloud Logging through Workload Identity, which needs `roles/logging.viewAccessor` on its log view.
 - Pods meet the restricted Pod Security Standard, which the namespace enforces.
 - CI renders `deploy/` and `deploy/logs/` as written (`deploy/manifests.sh`) and validates them with kubeconform; run

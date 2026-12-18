@@ -119,7 +119,8 @@
 - `octomaton-logs` runs one replica, with a PodDisruptionBudget of `maxUnavailable: 1` and
   `unhealthyPodEvictionPolicy: AlwaysAllow`, so a drain evicts it even while it isn't ready: while it restarts, only the
   logs of pods already gone fail to show. Both Deployments roll out by surging (`maxSurge: 1`,
-  `maxUnavailable: 0`), and every workload in `deploy/` has a budget, as `kfirs/infra`'s disruption budgets design requires. Its ServiceAccount mounts no token (it calls no Kubernetes
+  `maxUnavailable: 0`), and every workload in `deploy/` has a budget, as `kfirs/infra`'s
+  [disruption budgets design](https://cobranch.app/kfirs/infra/blob/main/docs/designs/disruption-budgets.md) requires. Its ServiceAccount mounts no token (it calls no Kubernetes
   API) and reads Cloud Logging through Workload Identity, which needs `roles/logging.viewAccessor` on its log view.
 - Pods meet the restricted Pod Security Standard, which the namespace enforces.
 - CI renders `deploy/` and `deploy/logs/` as written (`deploy/manifests.sh`) and validates them with kubeconform; run

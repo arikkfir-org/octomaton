@@ -6,7 +6,7 @@ webhook on it. What Octomaton needs of any App: the README's
 [GitHub App](https://github.com/arikkfir-org/octomaton#github-app). The hub's App and the traffic through its gateway: the
 hub's [installation](https://cobranch.app/kfirs/infra/blob/main/docs/designs/octomaton.md). The Go import page it serves:
 [Go import pages](https://cobranch.app/kfirs/infra/blob/main/docs/designs/go-import-pages.md). Migration from
-Octomatron: `delivery`'s [rename runbook](../../delivery/runbooks/octomaton-rename.md).
+Octomatron: `kfirs/infra`'s [rename runbook](https://cobranch.app/kfirs/infra/blob/main/docs/runbooks/octomaton-rename.md).
 
 ## Go module resolution
 

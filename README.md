@@ -741,8 +741,11 @@ services. The layering itself is tested by `internal/architecture`, which fails 
 ## Releases
 
 Octomaton is released two ways, both from `main` and both by Octomaton itself
-([design](docs/octomaton/designs/releases.md)). `.octomaton.yaml` runs `ci` (lint, `deploy/` rendered and validated,
-vet, race tests, build) on pull requests and in the merge queue, `main` on pushes to `main` and `tag` on version tags.
+([design](docs/octomaton/designs/releases.md)). Its source lives on cobranch.app, in
+[`kfirs/octomaton`](https://cobranch.app/kfirs/octomaton), and GitHub's `arikkfir-org/octomaton` is a read-only mirror
+of it ([design](docs/octomaton/designs/repository.md)). Cobranch's jobs in `cobranch.yaml` check every branch (lint,
+`deploy/` rendered and validated, vet, race tests, build). On the mirror, `.octomaton.yaml` runs `main` on pushes to
+`main` and `tag` on version tags.
 `main` publishes the images `octomaton` and `octomaton-logs` to `me-west1-docker.pkg.dev/arikkfir/octomaton/`, a
 public repository of Octomaton's own
 ([Artifact Registry](https://cobranch.app/kfirs/infra/blob/main/docs/terraform/gcp.md#user-content-artifact-registry)), so any installation pulls
@@ -752,13 +755,14 @@ a release without a grant. Which release an installation runs is the host's choi
 | Release | Trigger | Pipeline | Image tags |
 | --- | --- | --- | --- |
 | Every commit on `main` | A push to `main` | `main` builds and pushes the images | The commit's short SHA (for example `afa6953`), also the version the binaries report |
-| A version, `1.2.3` | The tag `v1.2.3`, which publishing the [GitHub release](https://github.com/arikkfir-org/octomaton/releases) `1.2.3` creates | `tag` adds the tag to the tagged commit's images; nothing is rebuilt | `v1.2.3`, on the same images as the commit's short SHA |
+| A version, `1.2.3` | The tag `v1.2.3`, pushed to `kfirs/octomaton` on cobranch.app and mirrored to GitHub | `tag` adds the tag to the tagged commit's images; nothing is rebuilt | `v1.2.3`, on the same images as the commit's short SHA |
 
-A version is a [GitHub release](https://github.com/arikkfir-org/octomaton/releases): tag `v<version>` on a commit of
-`main`, titled `<version>`, with GitHub's generated release notes (the pull requests since the previous version) and a
-link to [installing Octomaton](docs/octomaton/installation.md) at that tag. GitHub creates the tag when the release is published, not when
-it is drafted, so a draft release does nothing; publishing it pushes the tag, and `tag` waits for the commit's images
-(`main` may still be building them) and tags them with the version. A version is therefore the very image `main`
+A version is a tag `v<version>` on a commit of `main`, pushed to `kfirs/octomaton` on cobranch.app. The mirror carries
+it to GitHub within seconds, and `tag` waits for the commit's images (`main` may still be building them) and tags them
+with the version. Then a person publishes its [GitHub release](https://github.com/arikkfir-org/octomaton/releases) on
+the tag that is already there, titled `<version>`, with GitHub's generated notes and a link to
+[installing Octomaton](docs/octomaton/installation.md) at that tag. The release creates no tag, so the mirror leaves it
+alone. A version is therefore the very image `main`
 ran, and the binaries keep reporting the commit's short SHA (`service.version` in their telemetry): the version is a
 name in the registry and on GitHub. `tag` refuses a tag that is not a version (`vX.Y.Z` exactly) or whose commit is
 not on `main`. Both pipelines run as `ci-octomaton-release`, which only `main` and `v*` tags may use
@@ -770,6 +774,6 @@ changes:
 
 ```bash
 gcloud auth configure-docker me-west1-docker.pkg.dev
-git clone https://github.com/arikkfir-org/octomaton && cd octomaton
+git clone https://git.cobranch.app/kfirs/octomaton.git && cd octomaton
 make image
 ```

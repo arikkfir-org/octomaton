@@ -33,6 +33,10 @@
 
 ## Work
 
+- The source lives on cobranch.app, in `kfirs/octomaton`. Every change is a branch there. Cobranch merges it into
+  `main` once jobs `ci/go` and `ci/manifests` of `cobranch.yaml` pass and someone other than its pusher approves it.
+  GitHub's `arikkfir-org/octomaton` is a read-only mirror: never push there, and never open pull requests there
+  (`docs/octomaton/designs/repository.md`).
 - Large tasks run as Linear projects (https://docs.dev.kfirs.com/CONTRIBUTING.md, "Projects"): suggest one to your
   person and create it once they agree; one issue per slice, however many pull requests it takes; slices preferably
   self-contained and deployable on their own; keep the project's status current, with an update at each milestone or
@@ -132,9 +136,12 @@
 ## Commands
 
 - `make test`, `make lint`, `make manifests` (Docker), `make build`, `make image` (ko; needs registry credentials).
-- Every push to `main` publishes the images tagged with the commit's short SHA, which is also the version the binaries
-  report (pipeline `main`). A version is a GitHub release whose tag `vX.Y.Z` runs pipeline `tag`, which adds the tag
-  to the commit's images without rebuilding (`docs/octomaton/designs/releases.md`); a tag push runs the default
-  branch's definitions, and `tag` refuses any other tag or a commit not on `main`.
+- Every push to `main` publishes the images, tagged with the commit's short SHA. That is also the version the
+  binaries report. Pipeline `main` publishes them when the mirror pushes `main` to GitHub.
+- A version is a tag `vX.Y.Z` on a commit of `main`, pushed to `kfirs/octomaton`. The mirror pushes it to GitHub, and
+  pipeline `tag` adds it to the commit's images without rebuilding. Then a person publishes its GitHub release on that
+  tag (`docs/octomaton/designs/releases.md`). A tag push runs the default branch's definitions. `tag` refuses any other
+  tag, and a commit not on `main`.
 - `go run ./cmd/octomaton-lint -render .` prints the PipelineRuns as Octomaton would create them.
-- Do not add GitHub Actions workflows; CI runs through Octomaton itself (`.octomaton.yaml`).
+- Do not add GitHub Actions workflows. Branches are checked by Cobranch's jobs (`cobranch.yaml`); images and versions
+  are published by Octomaton itself on the mirror (`.octomaton.yaml`).

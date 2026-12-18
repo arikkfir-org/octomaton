@@ -61,7 +61,8 @@ flowchart LR
   and a sync can be started again from the repository's settings.
 - **Someone writes to GitHub.** GitHub refuses it: Cobranch's rulesets on the mirror admit only its App. What gets
   through anyway is undone at the next check.
-- **A job's image or command breaks.** Merges into `main` stop until a branch fixes `cobranch.yaml`.
+- **A job's image or command breaks.** Merges into `main` stop until a branch fixes `cobranch.yaml`. That branch can
+  merge: Cobranch runs the jobs of the branch that was pushed, and reads only the merge requirements from `main`.
 
 ## Rollout
 
@@ -73,7 +74,11 @@ flowchart LR
 
 ## Open questions
 
-- `.octomaton.yaml`'s `ci` pipeline, with its Tekton files, no longer runs. Removing it is a later change.
+- `.octomaton.yaml`'s `ci` pipeline, with its Tekton files, no longer runs. Removing it is a later change, with the
+  pages that still describe it: [CI caches](ci-caches.md) and the tenant table of
+  [phase 2](phase-2-octomaton.md).
+- The mirror gets no pull requests, so GitHub's generated release notes hold only the compare link. What the notes
+  should hold now is open.
 - Nothing proposes dependency updates since Dependabot is off. What replaces it is the owner's call.
 - The jobs keep no Go cache, so every run builds from scratch.
 - The `Docs` check, which checked links on pull requests, doesn't run on Cobranch branches. Broken links show only when

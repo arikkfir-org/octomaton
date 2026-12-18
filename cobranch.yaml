@@ -31,7 +31,7 @@ jobs:
             - {name: GOFLAGS, value: -mod=readonly}
             - {name: GIT_CONFIG_COUNT, value: "1"}
             - {name: GIT_CONFIG_KEY_0, value: safe.directory}
-            - {name: GIT_CONFIG_VALUE_0, value: "*"}
+            - {name: GIT_CONFIG_VALUE_0, value: /workspace}
           # Lint, vet, race tests and build peaked at 2.1Gi and 3.6 cores in Octomaton's own CI.
           resources:
             requests: {cpu: "3", memory: 3Gi}

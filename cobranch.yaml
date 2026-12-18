@@ -1,0 +1,54 @@
+# Octomaton's branch checks on cobranch.app, where its source lives (docs/octomaton/designs/repository.md). GitHub's
+# arikkfir-org/octomaton is a read-only mirror of this repository: its pushes to main and its v* tags still run
+# pipelines main and tag of .octomaton.yaml there, which publish the images.
+#
+# What a merge into main needs: both jobs passing on the branch's head, and one approval of it by a person or an agent
+# other than whoever pushed or authored it.
+branches:
+  main:
+    requires:
+      annotations: [ci/go, ci/manifests]
+      reviews:
+        approvals: 1
+jobs:
+  # Lint this repository's .octomaton.yaml and PipelineRuns, vet, test with the race detector, and build, as the
+  # Makefile does. Go's caches go to /tmp: the run's user can't write the image's GOPATH. The checkout belongs to
+  # another user, so Git refuses to read it unless safe.directory allows it. Go's build and the Makefile's version
+  # both read the commit through Git.
+  ci/go:
+    on:
+      push: {}
+    pod:
+      containers:
+        - name: go
+          image: golang:1.27.1
+          command: [make, lint, test, build]
+          env:
+            - {name: HOME, value: /tmp/home}
+            - {name: GOPATH, value: /tmp/go}
+            - {name: GOCACHE, value: /tmp/go-cache}
+            - {name: GOTOOLCHAIN, value: local}
+            - {name: GOFLAGS, value: -mod=readonly}
+            - {name: GIT_CONFIG_COUNT, value: "1"}
+            - {name: GIT_CONFIG_KEY_0, value: safe.directory}
+            - {name: GIT_CONFIG_VALUE_0, value: /workspace}
+          # Lint, vet, race tests and build peaked at 2.1Gi and 3.6 cores in Octomaton's own CI.
+          resources:
+            requests: {cpu: "3", memory: 3Gi}
+            limits: {memory: 4Gi}
+    timeout: 30m
+  # deploy/ and deploy/logs/ as written, validated with kubeconform; how a host renders them is the host's to check.
+  ci/manifests:
+    on:
+      push: {}
+    pod:
+      containers:
+        - name: manifests
+          image: docker.io/alpine/k8s:1.37.1
+          command: [sh, deploy/manifests.sh, /tmp/manifests]
+          env:
+            - {name: HOME, value: /tmp}
+          resources:
+            requests: {cpu: 100m, memory: 256Mi}
+            limits: {memory: 512Mi}
+    timeout: 10m

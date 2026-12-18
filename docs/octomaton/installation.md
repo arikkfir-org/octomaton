@@ -30,8 +30,8 @@ flowchart LR
 
 Every [GitHub release](https://github.com/arikkfir-org/octomaton/releases) is a version `X.Y.Z`: its tag `vX.Y.Z` is
 the commit to apply `deploy/` from, and its images are `me-west1-docker.pkg.dev/arikkfir/octomaton/octomaton:vX.Y.Z`
-and `…/octomaton-logs:vX.Y.Z`, in a public repository that needs no credentials to pull from. Its notes list what
-changed since the previous version. A host that would rather follow `main` applies `deploy/` at a commit of `main` and
+and `…/octomaton-logs:vX.Y.Z`, in a public repository that needs no credentials to pull from. Its notes link the commits
+since the previous version. A host that would rather follow `main` applies `deploy/` at a commit of `main` and
 tags the images with that commit's short SHA, which every push to `main` publishes
 ([releases](https://github.com/arikkfir-org/octomaton#releases)). The steps below use a version; `vX.Y.Z` stands for
 the one you picked.

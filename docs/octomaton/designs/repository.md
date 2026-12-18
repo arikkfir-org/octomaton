@@ -43,14 +43,14 @@ flowchart LR
 | The mirror | GitHub `arikkfir-org/octomaton`, public | Cobranch's GitHub App alone writes it. Root `github` of `kfirs/infra` declares it a mirror, so it has neither of the source repositories' rulesets |
 | Images and versions | `.octomaton.yaml`, pipelines `main` and `tag` | Unchanged. The mirror's pushes trigger them, as a person's push did ([versioned releases](releases.md)) |
 | Docs | Organization pipeline `docs-publish` | Unchanged. It publishes `docs/` on every push to GitHub's `main` |
-| Dependency updates | `.github/dependabot.yml.old` | Off. Dependabot can't push to the mirror |
+| Dependency updates | `.github/dependabot.yml.old` | Off. Dependabot can't push to the mirror. Nothing proposes updates now |
 
 ## Decisions
 
 | Decision | Why | Rejected |
 | --- | --- | --- |
 | Images and versions stay with Octomaton, on the mirror | Hosts pull images from Artifact Registry and `deploy/` from GitHub. Both keep working with no change for any host. The mirror's pushes trigger the pipelines as any push does | Publishing from Cobranch jobs: they would need a new grant on the registry, and gain nothing a host sees |
-| Branch checks move to Cobranch jobs | A mirror gets no pull requests, so `.octomaton.yaml`'s `ci` never runs. The jobs run what `ci` ran | Checking only `main` after the merge |
+| Branch checks move to Cobranch jobs | A mirror gets no pull requests, so `.octomaton.yaml`'s `ci` never runs. The jobs run what `ci` ran. Cobranch merges only a branch that holds `main`'s tip, so the jobs checked what `main` gets, as the merge queue's run did | Checking only `main` after the merge |
 | A version is a tag pushed on cobranch.app | Cobranch deletes every ref on the mirror that it didn't push. A tag made on GitHub would vanish at the next sync | Tags made by GitHub releases, as before |
 | The GitHub release is published on the mirrored tag | Hosts that watch GitHub's releases still see every version | Dropping GitHub releases |
 | The repository is public, in organization `kfirs`, made public | Octomaton is open source. The owner chose one organization for all KFIRS code. Visitors see only its public repositories | A new organization `octomaton`; a private repository with only the mirror public |
@@ -74,5 +74,7 @@ flowchart LR
 ## Open questions
 
 - `.octomaton.yaml`'s `ci` pipeline, with its Tekton files, no longer runs. Removing it is a later change.
+- Nothing proposes dependency updates since Dependabot is off. What replaces it is the owner's call.
+- The jobs keep no Go cache, so every run builds from scratch.
 - The `Docs` check, which checked links on pull requests, doesn't run on Cobranch branches. Broken links show only when
   `docs-publish` publishes.

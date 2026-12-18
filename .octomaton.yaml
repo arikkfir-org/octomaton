@@ -2,7 +2,8 @@
 apiVersion: octomaton.dev/v1
 pipelines:
   # Lint, vet, test and build every pull request and every merge queue group, and validate deploy/ and
-  # deploy/logs/ as written, with Go's caches from main's last run or the pull request's own.
+  # deploy/logs/ as written, with Go's caches from main's last run or the pull request's own. It no longer runs:
+  # GitHub's repository is a mirror and gets no pull requests. Jobs of cobranch.yaml check branches instead.
   - name: ci
     displayName: Continuous Integration
     pipelineRun: .tekton/ci.yaml
@@ -35,8 +36,8 @@ pipelines:
       group: main
       policy: latest
 
-  # A version: a v* tag (v1.2.3, which publishing a GitHub release creates) adds its name to the tagged
-  # commit's images, once the tag is confirmed to be a version and the commit to be on main. Nothing is rebuilt.
+  # A version: a v* tag (v1.2.3, pushed to kfirs/octomaton on cobranch.app and mirrored here) adds its name to the
+  # tagged commit's images, once the tag is confirmed to be a version and the commit to be on main. Nothing is rebuilt.
   - name: tag
     pipelineRun: .tekton/tag.yaml
     on:

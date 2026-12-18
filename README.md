@@ -681,7 +681,7 @@ Requirements: Go 1.27. `make image` runs [ko](https://ko.build) v0.19.1 through 
 same version's release binary, which keeps ko's modules out of its Go caches ([CI caches](docs/octomaton/designs/ci-caches.md)).
 
 ```bash
-make test      # go vet ./... && go test -race ./...
+make test      # go vet ./... && go test -race -count=1 ./...
 make lint      # octomaton-lint . (this repository's own .octomaton.yaml)
 make manifests # deploy/ and deploy/logs/ as written, validated (Docker)
 make build     # bin/octomaton, bin/octomaton-logs and bin/octomaton-lint

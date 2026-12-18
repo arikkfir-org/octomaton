@@ -50,7 +50,7 @@
   request.
 - Pages at `https://docs.dev.kfirs.com/<path>` (every repository's `docs/`) are behind the hub's sign-in. Read one with
   `curl -fsS https://storage.googleapis.com/arikkfir-docs/.layers/<repository>/<path>`, where `<repository>` is the
-  path's first segment when it names a repository (`delivery/designs/node-pools.md` is `delivery`'s) and `docs`
+  path's first segment when it names a repository (`tooling/designs/pr-reviewer.md` is `tooling`'s) and `docs`
   otherwise (`CONTRIBUTING.md`). Don't clone a repository to read its docs.
 
 ## Code

@@ -12,7 +12,9 @@ branches:
         approvals: 1
 jobs:
   # Lint this repository's .octomaton.yaml and PipelineRuns, vet, test with the race detector, and build, as the
-  # Makefile does. Go's caches go to /tmp: the run's user can't write the image's GOPATH.
+  # Makefile does. Go's caches go to /tmp: the run's user can't write the image's GOPATH. The checkout belongs to
+  # another user, so Git refuses to read it unless safe.directory allows it. Go's build and the Makefile's version
+  # both read the commit through Git.
   ci/go:
     on:
       push: {}
@@ -27,6 +29,9 @@ jobs:
             - {name: GOCACHE, value: /tmp/go-cache}
             - {name: GOTOOLCHAIN, value: local}
             - {name: GOFLAGS, value: -mod=readonly}
+            - {name: GIT_CONFIG_COUNT, value: "1"}
+            - {name: GIT_CONFIG_KEY_0, value: safe.directory}
+            - {name: GIT_CONFIG_VALUE_0, value: "*"}
           # Lint, vet, race tests and build peaked at 2.1Gi and 3.6 cores in Octomaton's own CI.
           resources:
             requests: {cpu: "3", memory: 3Gi}

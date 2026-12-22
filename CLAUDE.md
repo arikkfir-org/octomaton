@@ -52,7 +52,8 @@
 ## Docs
 
 - Octomaton's designs and runbooks are in `docs/octomaton/`: a change keeps those it touches true, in the same pull
-  request. Job `links` checks their links on every branch, and a merge into `main` publishes them to the docs site.
+  request. Job `links` checks their links on every branch push before the merge, and a merge into `main` publishes
+  them to the docs site.
 - Pages at `https://docs.dev.kfirs.com/<path>` (every repository's `docs/`) are behind the hub's sign-in. Read one with
   `curl -fsS https://storage.googleapis.com/arikkfir-docs/.layers/<repository>/<path>`, where `<repository>` is the
   path's first segment when it names a repository (`tooling/designs/pr-reviewer.md` is `tooling`'s) and `docs`

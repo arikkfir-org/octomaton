@@ -52,8 +52,9 @@ jobs:
             requests: {cpu: 100m, memory: 256Mi}
             limits: {memory: 512Mi}
     timeout: 10m
-  # Checks the pages under docs/ against the published site; the docs-site image's entry point is the check. Google
-  # trusts the job of this name, from this repository, to list the docs bucket's names.
+  # Checks the links of the pages under docs/ against the site as it would be with them: the checkout's pages and every
+  # other repository's published ones. The docs-site image's entry point is the check. Google trusts the job of this
+  # name, from this repository, to list the docs bucket's names.
   links:
     on:
       # Not main: the merge queue already checked the commit main moves to.

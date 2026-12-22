@@ -61,8 +61,11 @@ flowchart LR
 
 ## Failure modes
 
-- **The mirror falls behind.** A host following `main` then gets its images later. Cobranch shows the mirror's state,
-  and a sync can be started again from the repository's settings.
+- **The mirror falls behind.** A host that reads `deploy/` from GitHub then gets it later; the images come from
+  Cobranch's delivery and are not held up. Cobranch shows the mirror's state, and a sync can be started again from the
+  repository's settings.
+- **The delivery of `main` fails.** That commit has no images, and a host following `main` waits for them. Fix it and
+  redeliver environment `production`.
 - **Someone writes to GitHub.** GitHub refuses it: Cobranch's rulesets on the mirror admit only its App. What gets
   through anyway is undone at the next check.
 - **A job's image or command breaks.** Merges into `main` stop until a branch fixes `cobranch.yaml`. That branch can

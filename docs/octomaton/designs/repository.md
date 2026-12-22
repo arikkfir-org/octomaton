@@ -66,6 +66,8 @@ flowchart LR
   repository's settings.
 - **The delivery of `main` fails.** That commit has no images, and a host following `main` waits for them. Fix it and
   redeliver environment `production`.
+- **The delivery of a version fails.** The version has no images until environment `release` is redelivered
+  ([versioned releases](releases.md)).
 - **Someone writes to GitHub.** GitHub refuses it: Cobranch's rulesets on the mirror admit only its App. What gets
   through anyway is undone at the next check.
 - **A job's image or command breaks.** Merges into `main` stop until a branch fixes `cobranch.yaml`. That branch can

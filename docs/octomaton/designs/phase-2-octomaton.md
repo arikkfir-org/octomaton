@@ -112,8 +112,8 @@ flowchart LR
 | Tenant | ServiceAccount | `octomaton.dev/branches` | `octomaton.dev/tags` | Google Cloud | Named by |
 | --- | --- | --- | --- | --- | --- |
 | every | `pipeline` | none | none | nothing | every run that names no other |
-| every | `docs-reader` | none | none | lists bucket `arikkfir-docs` | the organization pipeline `docs` (check `Docs`) |
-| every | `docs-publisher` | `main` | none | writes its repository's layer of `arikkfir-docs` | the organization pipeline `docs-publish` |
+| every | `docs-reader` | none | none | lists bucket `arikkfir-docs` | nothing, since Cobranch's jobs check the pages ([where the source lives](repository.md)) |
+| every | `docs-publisher` | `main` | none | writes its repository's layer of `arikkfir-docs` | nothing, since Cobranch's deliveries publish them |
 | every | `reviewer` | none | none | nothing, and it mounts no token | the organization pipeline `review` ([pull request reviewers](pr-reviewer.md)) |
 | `ci-tooling` | `ci-tooling-publish` | `main` | none | writes bucket `arikkfir-claude` and repository `images` | tooling's `publish` and `reviewer-image` |
 | `ci-octomaton` | `ci-octomaton-release` | `main` | `v*` | writes repository `octomaton` and `main`'s CI cache | this repository's `main` and `tag` ([versioned releases](releases.md), [CI caches](ci-caches.md)) |

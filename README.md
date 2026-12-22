@@ -744,7 +744,8 @@ Octomaton is released two ways, both from `main` and both by Octomaton itself
 ([design](docs/octomaton/designs/releases.md)). Its source lives on cobranch.app, in
 [`kfirs/octomaton`](https://cobranch.app/kfirs/octomaton), and GitHub's `arikkfir-org/octomaton` is a read-only mirror
 of it ([design](docs/octomaton/designs/repository.md)). Cobranch's jobs in `cobranch.yaml` check every branch (lint,
-`deploy/` rendered and validated, vet, race tests, build). On the mirror, `.octomaton.yaml` runs `main` on pushes to
+`deploy/` rendered and validated, vet, race tests, build, the pages' links) and publish `docs/` to the hub's docs site
+from `main`. On the mirror, `.octomaton.yaml` runs `main` on pushes to
 `main` and `tag` on version tags.
 `main` publishes the images `octomaton` and `octomaton-logs` to `me-west1-docker.pkg.dev/arikkfir/octomaton/`, a
 public repository of Octomaton's own

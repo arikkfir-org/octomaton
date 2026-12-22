@@ -2,12 +2,12 @@
 # arikkfir-org/octomaton is a read-only mirror of this repository: its pushes to main and its v* tags still run
 # pipelines main and tag of .octomaton.yaml there, which publish the images.
 #
-# What a merge into main needs: both jobs passing on the branch's head, and one approval of it by a person or an agent
-# other than whoever pushed or authored it.
+# What a merge into main needs: the four jobs passing on the branch's head, and one approval of it by a person or an
+# agent other than whoever pushed or authored it.
 branches:
   main:
     requires:
-      annotations: [ci/go, ci/manifests]
+      annotations: [ci/go, ci/manifests, links, pages]
       reviews:
         approvals: 1
 jobs:
@@ -52,3 +52,62 @@ jobs:
             requests: {cpu: 100m, memory: 256Mi}
             limits: {memory: 512Mi}
     timeout: 10m
+  # Checks the pages under docs/ against the published site; the docs-site image's entry point is the check. Google
+  # trusts the job of this name, from this repository, to list the docs bucket's names.
+  links:
+    on:
+      # Not main: the merge queue already checked the commit main moves to.
+      push:
+        branches: ["**", "!main"]
+    cloud:
+      google:
+        provider: projects/8909046976/locations/global/workloadIdentityPools/cobranch-kfirs/providers/cobranch-jobs
+    pod:
+      containers:
+        - name: check
+          # Tag main of kfirs/docs's image.
+          image: me-west1-docker.pkg.dev/arikkfir/docs-site/docs-site@sha256:097b54bbcbfd100bd2ce27ea9a6e5fcf408992ef2d6955c76c071b746173cdd6
+          workingDir: /workspace
+          resources:
+            requests: {cpu: 250m, memory: 128Mi}
+            limits: {memory: 512Mi}
+    timeout: 10m
+  # Keeps the pages under docs/ as an artifact: every file but the hidden ones. Holds no credential.
+  pages:
+    on:
+      # Not main: the merge queue already kept the pages of the commit main moves to.
+      push:
+        branches: ["**", "!main"]
+    artifacts:
+      - source: /pages
+    pod:
+      containers:
+        - name: copy
+          image: docker.io/library/alpine:3.22@sha256:49340b346798875b5592e5d420241f2f9cfba5f47e62ebb1446a1b34734e898f
+          workingDir: /workspace/docs
+          command: [sh, -euc, "set -o pipefail; find . -type f -not -path '*/.*' | cpio -pdm /pages"]
+          resources:
+            requests: {cpu: 100m, memory: 32Mi}
+            limits: {memory: 128Mi}
+    timeout: 5m
+delivery:
+  roots:
+    bucket:
+      # This repository's layer of the docs site: a page a commit removed is deleted from it. Only main publishes it.
+      pages:
+        source: {artifact: pages}
+        bucket: docs-site
+        prefix: .layers/octomaton/
+        environments: [production]
+  environments:
+    production:
+      branches: [main]
+      buckets:
+        docs-site:
+          url: gs://arikkfir-docs
+          credentials:
+            idToken:
+              audience: //iam.googleapis.com/projects/8909046976/locations/global/workloadIdentityPools/cobranch-kfirs/providers/cobranch
+              exchange:
+                url: https://sts.googleapis.com/v1/token
+                scope: https://www.googleapis.com/auth/devstorage.read_write

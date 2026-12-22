@@ -6,7 +6,7 @@ KO             ?= $(GO) run github.com/google/ko@v0.19.1
 K8S_IMAGE      ?= docker.io/alpine/k8s:1.37.1
 LAYOUTS        ?= .ci/images
 
-.PHONY: all test vet lint manifests build image layouts tidy fmt clean
+.PHONY: all test vet manifests build image layouts tidy fmt clean
 
 all: test build
 
@@ -16,10 +16,6 @@ test: vet
 
 vet:
 	$(GO) vet ./...
-
-## lint: validate this repository's own .octomaton.yaml and PipelineRuns
-lint:
-	$(GO) run ./cmd/octomaton-lint .
 
 ## manifests: render deploy/ and deploy/logs/ as written and validate them
 manifests:

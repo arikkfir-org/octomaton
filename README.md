@@ -390,6 +390,44 @@ organization:
       secrets: [model-api-key]               # a Secret of the organization repository's namespace, copied for each run
 ```
 
+Octomaton's own pipelines, until `cobranch.yaml` replaced them on 2026-12-22: one checked every pull request, one
+published every commit of `main`, and one added a version to a commit's images. Their PipelineRun, Task and StepAction
+files are in [`.tekton/` at that commit](https://github.com/arikkfir-org/octomaton/tree/6a87d6af9e70f26ce0868241578b3704188de3b7/.tekton).
+
+```yaml
+apiVersion: octomaton.dev/v1
+pipelines:
+  - name: ci                                 # every pull request, whatever its base, and every merge queue group
+    displayName: Continuous Integration
+    pipelineRun: .tekton/ci.yaml
+    on:
+      pull_request: {}
+      merge_group: {}
+    params:
+      repo-url: "{{ .Repository.CloneURL }}"
+      revision: "{{ .Revision }}"
+      cache: "{{ if .PullRequest }}pull-requests/{{ .PullRequest.Number }}{{ end }}"   # Go's caches, per pull request
+    timeout: 30m
+  - name: main                               # the images of every push to main, never filtered by paths
+    pipelineRun: .tekton/main.yaml
+    on:
+      push: {branches: [main]}
+    params:
+      repo-url: "{{ .Repository.CloneURL }}"
+      revision: "{{ .Revision }}"
+    timeout: 30m
+    concurrency: {group: main, policy: latest}   # only the newest waiting push needs building
+  - name: tag                                # a version tag adds its name to the tagged commit's images
+    pipelineRun: .tekton/tag.yaml
+    on:
+      push: {tags: ["v*"]}
+    params:
+      repo-url: "{{ .Repository.CloneURL }}"
+      revision: "{{ .Revision }}"
+      tag: "{{ .Tag }}"
+    timeout: 20m
+```
+
 Validate a configuration and the PipelineRun files it references, with the files they reference, with
 `octomaton-lint [-render] PATH...` (PATH is the file or its directory); it renders every param for every triggering
 event with placeholder values, so a template that only works for one event is reported. Exit code 0 means clean, 1 problems, 2 usage.
@@ -681,7 +719,6 @@ Requirements: Go 1.27. `make image` runs [ko](https://ko.build) v0.19.1 through 
 
 ```bash
 make test      # go vet ./... && go test -race -count=1 ./...
-make lint      # octomaton-lint . (this repository's own .octomaton.yaml)
 make manifests # deploy/ and deploy/logs/ as written, validated (Docker)
 make build     # bin/octomaton, bin/octomaton-logs and bin/octomaton-lint
 ```
@@ -743,9 +780,8 @@ Octomaton is released two ways, both from `main`
 ([design](docs/octomaton/designs/releases.md)). Its source lives on cobranch.app, in
 [`kfirs/octomaton`](https://cobranch.app/kfirs/octomaton), and GitHub's `arikkfir-org/octomaton` is a read-only mirror
 of it ([design](docs/octomaton/designs/repository.md)). Cobranch's jobs in `cobranch.yaml`
-check every branch push before the merge (lint, `deploy/` rendered and validated, vet, race tests, build, the images'
-build, the pages' links) and publish `docs/` to the hub's docs site
-from `main`. On the mirror, `.octomaton.yaml` runs `tag` on version tags.
+check every branch push before the merge (`deploy/` rendered and validated, vet, race tests, build, the images'
+build, the pages' links), and its deliveries publish `docs/` to the hub's docs site from `main`, and the images.
 Cobranch's delivery of `main` publishes the images that job `images` built: `octomaton` and `octomaton-logs`, to `me-west1-docker.pkg.dev/arikkfir/octomaton/`, a
 public repository of Octomaton's own
 ([Artifact Registry](https://cobranch.app/kfirs/infra/blob/main/docs/terraform/gcp.md#user-content-artifact-registry)), so any installation pulls
@@ -755,18 +791,17 @@ a release without a grant. Which release an installation runs is the host's choi
 | Release | Trigger | Published by | Image tags |
 | --- | --- | --- | --- |
 | Every commit on `main` | A push to `main` | Cobranch's image roots, which publish what job `images` built in the merge queue | The commit's short SHA (for example `afa6953`), also the version the binaries report |
-| A version, `1.2.3` | The tag `v1.2.3`, pushed to `kfirs/octomaton` on cobranch.app and mirrored to GitHub | Octomaton's pipeline `tag`, on the mirror, adds the tag to the tagged commit's images; nothing is rebuilt | `v1.2.3`, on the same images as the commit's short SHA |
+| A version, `1.2.3` | The tag `v1.2.3`, pushed to `kfirs/octomaton` on cobranch.app and mirrored to GitHub | Cobranch's environment `release` copies the tagged commit's images under the tag; nothing is rebuilt | `v1.2.3`, on the same images as the commit's short SHA |
 
-A version is a tag `v<version>` on a commit of `main`, pushed to `kfirs/octomaton` on cobranch.app. The mirror carries
-it to GitHub within seconds, and `tag` waits for the commit's images (their delivery may still be running) and tags them
-with the version. Then a person publishes its [GitHub release](https://github.com/arikkfir-org/octomaton/releases) on
+A version is a tag `v<version>` on a commit of `main`, pushed to `kfirs/octomaton` on cobranch.app. Cobranch delivers
+it to environment `release`, which copies the commit's images, by digest, under the version, and the mirror carries the
+tag to GitHub within seconds. Then a person publishes its [GitHub release](https://github.com/arikkfir-org/octomaton/releases) on
 the tag that is already there, titled `<version>`, with GitHub's generated notes and a link to
 [installing Octomaton](docs/octomaton/installation.md) at that tag. The release creates no tag, so the mirror leaves it
 alone. A version is therefore the very image that commit of `main`
 published, and the binaries keep reporting the commit's short SHA (`service.version` in their telemetry): the version is a
-name in the registry and on GitHub. `tag` refuses a tag that is not a version (`vX.Y.Z` exactly) or whose commit is
-not on `main`. It runs as `ci-octomaton-release`, which only `main` and `v*` tags may use
-(`octomaton.dev/branches`, `octomaton.dev/tags`).
+name in the registry and on GitHub. `release` takes only tags `v*.*.*` without a suffix (`v1.2.3-rc1` delivers
+nothing), and fails the delivery of a tag whose commit `main` doesn't reach.
 
 The first images have to come from a workstation, before Octomaton runs, and from the commit the host deploys: check
 it out first. `make image` builds and pushes the images of `HEAD` the way a merge into `main` would, and refuses uncommitted

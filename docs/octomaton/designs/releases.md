@@ -6,7 +6,7 @@ short SHA ([where the source lives](repository.md)), Octomaton has versions: a t
 generated ones plus a link to the [installation guide](../installation.md) at that tag. Since 2026-12-18 the tag is
 pushed to `kfirs/octomaton` on cobranch.app, and its mirror carries it to GitHub
 ([where the source lives](repository.md)). The tag's push on GitHub runs pipeline `tag`, which adds the version to the
-tagged commit's images, rebuilding nothing: a version is the image `main` ran. The release is then published on the
+tagged commit's images, rebuilding nothing: a version is the image that commit of `main` published. The release is then published on the
 tag GitHub already holds, so it creates no tag of its own. `ci-octomaton-release` admits version tags
 through a second annotation, `octomaton.dev/tags`, which Octomaton checks as it checks `octomaton.dev/branches`. A
 person drafts the release on GitHub, with its generated notes, and publishes it. Linear: [ENG-181](https://linear.app/arikkfir/issue/ENG-181).
@@ -39,14 +39,14 @@ sequenceDiagram
   O->>O: .octomaton.yaml and tag.yaml read at main, tag matches on.push.tags v*, ci-octomaton-release allows the tag (octomaton.dev/tags: v*)
   O->>T: PipelineRun tag (tag=v1.2.3)
   T->>T: the tagged commit is on main, or fail
-  T->>AR: wait for octomaton:abc1234 and octomaton-logs:abc1234 (main's build), then add tag v1.2.3 to both
+  T->>AR: wait for octomaton:abc1234 and octomaton-logs:abc1234 (the delivery of main), then add tag v1.2.3 to both
   P->>GH: publish release 1.2.3 on the existing tag v1.2.3, generated notes
 ```
 
 | Piece | Where | What |
 | --- | --- | --- |
-| Pipelines | `.octomaton.yaml` | `release` becomes `main` (`on.push.branches: [main]`, `.tekton/main.yaml`: build and push, unchanged otherwise); new `tag` (`on.push.tags: ["v*"]`, `.tekton/tag.yaml` with its Task in `tag.task.yaml`, param `tag` is `{{ .Tag }}`). Both name `ci-octomaton-release` |
-| Version | `.tekton/tag.yaml`, its task in `tag.task.yaml` | Refuse anything but `vX.Y.Z`; fetch the commit and `main`, refuse a commit that is not an ancestor of `main`; wait up to 15 minutes for the commit's images under its short SHA (`main` may still be building them), then `gcloud artifacts docker tags add` the version to both. The floating `main` image tag is gone: a host pins a commit or a version |
+| Pipelines | `.octomaton.yaml` | `release` became `main` (`on.push.branches: [main]`, `.tekton/main.yaml`: build and push), which Cobranch's delivery replaced on 2026-12-22 ([where the source lives](repository.md)); new `tag` (`on.push.tags: ["v*"]`, `.tekton/tag.yaml` with its Task in `tag.task.yaml`, param `tag` is `{{ .Tag }}`). It names `ci-octomaton-release` |
+| Version | `.tekton/tag.yaml`, its task in `tag.task.yaml` | Refuse anything but `vX.Y.Z`; fetch the commit and `main`, refuse a commit that is not an ancestor of `main`; wait up to 15 minutes for the commit's images under its short SHA (their delivery may still be running), then `gcloud artifacts docker tags add` the version to both. The floating `main` image tag is gone: a host pins a commit or a version |
 | Identity | `kfirs/infra`, `ci-octomaton-release` | `octomaton.dev/tags: v*` beside `octomaton.dev/branches: main` ([CI tenants](https://cobranch.app/kfirs/infra/blob/main/docs/designs/ci-tenants.md)) |
 | Definitions | `adapters/github/events.go` | A tag push reads `.octomaton.yaml` and the PipelineRun at the default branch, like a comment command or a schedule, and runs the tagged commit. So a tag runs only reviewed definitions, in every repository |
 | Check | `adapters/tekton/serviceaccounts.go` | A ServiceAccount with either annotation is restricted: a branch's run must match a branch glob, a tag push a tag glob. Branches alone still refuse every tag push, as before; tags alone refuse every branch's run. A third annotation, `octomaton.dev/organization-pipelines`, later also admitted the organization pipelines it lists, whatever their branch or tag ([organization pipelines on restricted ServiceAccounts](organization-pipeline-accounts.md)) |
@@ -58,7 +58,7 @@ sequenceDiagram
 | Decision | Why | Rejected |
 | --- | --- | --- |
 | The tag push triggers the build, not the release event | Octomaton has `push` with `tags`. The tag is pushed to `kfirs/octomaton` and reaches GitHub through the mirror, so the release creates no tag and builds nothing | A `release` trigger: a new event, a new permission on the App, and a draft that has to be filtered out |
-| A version retags the commit's images instead of rebuilding | The version is the exact image `main` published and the hub ran, with no second build to diverge; it costs seconds, not a Go build. The binaries report the short SHA, which GitHub and the registry map to the version | Rebuilding at the tag with `VERSION=v1.2.3`, so the binaries report the version |
+| A version retags the commit's images instead of rebuilding | The version is the exact image that commit of `main` published and the hub ran, with no second build to diverge; it costs seconds, not a Go build. The binaries report the short SHA, which GitHub and the registry map to the version | Rebuilding at the tag with `VERSION=v1.2.3`, so the binaries report the version |
 | The version tag is the image tag, `v1.2.3` | One string names the release in Git and in the registry; `v` tells a version from a short SHA at a glance | `1.2.3` as the image tag: a second spelling of the same release |
 | `tag` refuses a tag whose commit is not on `main` | Pushing a tag takes write access, merging into `main` a review; a version must be the latter's. The check costs a fetch of `main` | A tag ruleset that limits who creates `v*` tags: it would still let a maintainer release an unreviewed commit |
 | A tag push reads its definitions at the default branch | The ancestry check is the `check` step of `tag.task.yaml`; read at the tagged commit, a tag could carry a `tag.task.yaml` without it, or an `.octomaton.yaml` that leaves `tag` empty, and still receive `ci-octomaton-release`. Read at `main`, the pipeline a tag runs is always a reviewed one, in every repository Octomaton serves | The check in Octomaton itself (ancestry of the default branch before creating a tag's run): a policy about one repository's releases in an application-agnostic server |
@@ -75,8 +75,9 @@ sequenceDiagram
   whose tags carried their own `.octomaton.yaml` sees the default branch's instead.
 - A tag pushed twice at a different commit (deleted and recreated) moves the version's image tags to the other
   commit's images. Don't; cut the next version instead.
-- A tag pushed before `main` has published the commit's images waits for them, up to 15 minutes; if `main` failed,
-  `tag` fails too and the GitHub release stands with no images: re-run `main`, then `tag`, from GitHub.
+- A tag pushed before Cobranch's delivery has published the commit's images waits for them, up to 15 minutes; if the
+  delivery failed, `tag` fails too and the GitHub release stands with no images: redeliver environment `production` on
+  cobranch.app, then re-run `tag` from GitHub.
 - A release is created by a person on GitHub; its author is that person. A release that created its own tag on the
   mirror would see the tag deleted by Cobranch's next sync: it is published on the tag that is already there.
 

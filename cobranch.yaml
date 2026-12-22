@@ -125,7 +125,7 @@ delivery:
   roots:
     # The images of a commit of main, tagged with its short SHA, its first seven characters, which is also the version
     # the binaries report. They are the ones job images built in the merge queue: delivery builds nothing. Only main
-    # publishes them.
+    # publishes them. The queue moves main to the very commit the job built, so the version and the tag agree.
     image:
       octomaton:
         source: {artifact: octomaton}

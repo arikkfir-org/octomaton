@@ -34,7 +34,8 @@
 ## Work
 
 - The source lives on cobranch.app, in `kfirs/octomaton`. Every change is a branch there. Cobranch merges it into
-  `main` once jobs `ci/go` and `ci/manifests` of `cobranch.yaml` pass and someone other than its pusher approves it.
+  `main` once jobs `ci/go`, `ci/manifests`, `links` and `pages` of `cobranch.yaml` pass and someone other than its
+  pusher approves it.
   GitHub's `arikkfir-org/octomaton` is a read-only mirror: never push there, and never open pull requests there
   (`docs/octomaton/designs/repository.md`).
 - Large tasks run as Linear projects (https://docs.dev.kfirs.com/CONTRIBUTING.md, "Projects"): suggest one to your
@@ -51,7 +52,8 @@
 ## Docs
 
 - Octomaton's designs and runbooks are in `docs/octomaton/`: a change keeps those it touches true, in the same pull
-  request.
+  request. Job `links` checks their links on every branch push before the merge, and a merge into `main` publishes
+  them to the docs site.
 - Pages at `https://docs.dev.kfirs.com/<path>` (every repository's `docs/`) are behind the hub's sign-in. Read one with
   `curl -fsS https://storage.googleapis.com/arikkfir-docs/.layers/<repository>/<path>`, where `<repository>` is the
   path's first segment when it names a repository (`tooling/designs/pr-reviewer.md` is `tooling`'s) and `docs`

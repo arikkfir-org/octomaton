@@ -134,18 +134,17 @@
 - Test services against the in-memory fakes in `services/ci/citest`. Test adapters against `githubtest.Server`, a fake
   of Cloud Logging's API (`adapters/logs`) and client-go fakes. `internal/e2e` covers the webhook-to-check path through
   the real adapters.
-- `make lint` validates this repository's own `.octomaton.yaml` and `.tekton/` files.
 
 ## Commands
 
-- `make test`, `make lint`, `make manifests` (Docker), `make build`, `make image` (ko; needs registry credentials),
+- `make test`, `make manifests` (Docker), `make build`, `make image` (ko; needs registry credentials),
   `make layouts` (ko; the images as OCI layouts in `.ci/images`, pushing nothing).
 - Every push to `main` publishes the images, tagged with the commit's short SHA. That is also the version the
   binaries report. Cobranch's delivery publishes the ones job `images` built.
-- A version is a tag `vX.Y.Z` on a commit of `main`, pushed to `kfirs/octomaton`. The mirror pushes it to GitHub, and
-  pipeline `tag` adds it to the commit's images without rebuilding. Then a person publishes its GitHub release on that
-  tag (`docs/octomaton/designs/releases.md`). A tag push runs the default branch's definitions. `tag` refuses any other
-  tag, and a commit not on `main`.
-- `go run ./cmd/octomaton-lint -render .` prints the PipelineRuns as Octomaton would create them.
-- Do not add GitHub Actions workflows. Branches are checked by Cobranch's jobs (`cobranch.yaml`), and its delivery
-  publishes the images of `main`; Octomaton itself, on the mirror (`.octomaton.yaml`), publishes only the versions.
+- A version is a tag `vX.Y.Z` on a commit of `main`, pushed to `kfirs/octomaton`. Cobranch delivers it to environment
+  `release`, which copies the commit's images under the version without rebuilding, and the mirror pushes it to GitHub.
+  Then a person publishes its GitHub release on that tag (`docs/octomaton/designs/releases.md`). `release` takes no
+  tag with a suffix, and fails a tag of a commit `main` doesn't reach.
+- `go run ./cmd/octomaton-lint -render PATH` prints a repository's PipelineRuns as Octomaton would create them.
+- Do not add GitHub Actions workflows, nor an `.octomaton.yaml` of this repository's own. Branches are checked by
+  Cobranch's jobs (`cobranch.yaml`), and its deliveries publish the images of `main` and the versions.

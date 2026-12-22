@@ -4,6 +4,7 @@ IMAGES         ?= me-west1-docker.pkg.dev/arikkfir/octomaton
 GO             ?= go
 KO             ?= $(GO) run github.com/google/ko@v0.19.1
 K8S_IMAGE      ?= docker.io/alpine/k8s:1.37.1
+LAYOUTS        ?= .ci/images
 
 .PHONY: all test vet lint manifests build image layouts tidy fmt clean
 

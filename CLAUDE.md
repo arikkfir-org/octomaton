@@ -138,7 +138,8 @@
 
 ## Commands
 
-- `make test`, `make lint`, `make manifests` (Docker), `make build`, `make image` (ko; needs registry credentials).
+- `make test`, `make lint`, `make manifests` (Docker), `make build`, `make image` (ko; needs registry credentials),
+  `make layouts` (ko; the images as OCI layouts in `.ci/images`, pushing nothing).
 - Every push to `main` publishes the images, tagged with the commit's short SHA. That is also the version the
   binaries report. Cobranch's delivery publishes the ones job `images` built, and pipeline `main` still publishes them
   when the mirror pushes `main` to GitHub, until it is removed.
@@ -147,5 +148,6 @@
   tag (`docs/octomaton/designs/releases.md`). A tag push runs the default branch's definitions. `tag` refuses any other
   tag, and a commit not on `main`.
 - `go run ./cmd/octomaton-lint -render .` prints the PipelineRuns as Octomaton would create them.
-- Do not add GitHub Actions workflows. Branches are checked by Cobranch's jobs (`cobranch.yaml`); images and versions
-  are published by Octomaton itself on the mirror (`.octomaton.yaml`).
+- Do not add GitHub Actions workflows. Branches are checked by Cobranch's jobs (`cobranch.yaml`), and its delivery
+  publishes the images of `main`; Octomaton itself, on the mirror (`.octomaton.yaml`), still publishes them too, and
+  the versions.

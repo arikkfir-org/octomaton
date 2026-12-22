@@ -124,17 +124,20 @@ jobs:
     timeout: 5m
 delivery:
   roots:
-    # The images of a commit of main, tagged with its short SHA, which is also the version the binaries report. They are
-    # the ones job images built in the merge queue: delivery builds nothing.
+    # The images of a commit of main, tagged with its short SHA, its first seven characters, which is also the version
+    # the binaries report. They are the ones job images built in the merge queue: delivery builds nothing. Only main
+    # publishes them.
     image:
       octomaton:
         source: {artifact: octomaton}
         repository: octomaton
         tags: ["${commit.short}"]
+        environments: [production]
       octomaton-logs:
         source: {artifact: octomaton-logs}
         repository: octomaton-logs
         tags: ["${commit.short}"]
+        environments: [production]
     bucket:
       # This repository's layer of the docs site: a page a commit removed is deleted from it. Only main publishes it.
       pages:

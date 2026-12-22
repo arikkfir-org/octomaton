@@ -67,6 +67,9 @@ sequenceDiagram
 - A version is released by whoever can push a `v*` tag to `kfirs/octomaton` on cobranch.app, and only for a commit
   of `main`: `release` fails the delivery of any other. Nobody can push one to GitHub's mirror, which takes Cobranch's
   pushes alone. Only `release`'s delivery of a tag holds the grant that writes versions.
+- `release`'s patterns can't require digits: `v1.2.3.4` or `vfoo.bar.baz`, on a commit of `main`, would be published
+  as if it were a version, where pipeline `tag` refused anything but `vX.Y.Z`. Only someone who can push tags can push
+  one.
 - A tag push in any repository now runs the default branch's definitions, not the tagged commit's; a repository
   whose tags carried their own `.octomaton.yaml` sees the default branch's instead.
 - A tag pushed twice at a different commit (deleted and recreated) moves the version's image tags to the other

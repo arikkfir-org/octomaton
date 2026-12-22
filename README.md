@@ -801,7 +801,8 @@ the tag that is already there, titled `<version>`, with GitHub's generated notes
 alone. A version is therefore the very image that commit of `main`
 published, and the binaries keep reporting the commit's short SHA (`service.version` in their telemetry): the version is a
 name in the registry and on GitHub. `release` takes only tags `v*.*.*` without a suffix (`v1.2.3-rc1` delivers
-nothing), and fails the delivery of a tag whose commit `main` doesn't reach.
+nothing), and fails the delivery of a tag whose commit `main` doesn't reach. Push the tag once `production` has
+published the commit's images: a tag that comes first fails, until environment `release` is redelivered.
 
 The first images have to come from a workstation, before Octomaton runs, and from the commit the host deploys: check
 it out first. `make image` builds and pushes the images of `HEAD` the way a merge into `main` would, and refuses uncommitted

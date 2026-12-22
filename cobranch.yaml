@@ -175,7 +175,8 @@ delivery:
               exchange:
                 url: https://sts.googleapis.com/v1/token
                 scope: https://www.googleapis.com/auth/devstorage.read_write
-    # Each pushed version, vX.Y.Z, of a commit main reached; a tag with a suffix (v1.2.3-rc1) delivers nothing.
+    # Each pushed version, vX.Y.Z, of a commit main reached; a tag with a suffix (v1.2.3-rc1) delivers nothing. The
+    # patterns can't require digits, so v1.2.3.4 or vfoo.bar.baz would deliver too.
     release:
       tags: ["v*.*.*", "!v*-*"]
       reachableFrom: main

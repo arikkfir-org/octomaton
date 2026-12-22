@@ -116,8 +116,8 @@ flowchart LR
 | every | `docs-publisher` | `main` | none | writes its repository's layer of `arikkfir-docs` | nothing, since Cobranch's deliveries publish them |
 | every | `reviewer` | none | none | nothing, and it mounts no token | the organization pipeline `review` ([pull request reviewers](pr-reviewer.md)) |
 | `ci-tooling` | `ci-tooling-publish` | `main` | none | writes bucket `arikkfir-claude` and repository `images` | tooling's `publish` and `reviewer-image` |
-| `ci-octomaton` | `ci-octomaton-release` | `main` | `v*` | writes repository `octomaton` and `main`'s CI cache | this repository's `main` and `tag` ([versioned releases](releases.md), [CI caches](ci-caches.md)) |
-| `ci-octomaton` | `ci-octomaton-ci` | none | none | reads the CI cache, writes pull requests' | this repository's `ci` ([CI caches](ci-caches.md)) |
+| `ci-octomaton` | `ci-octomaton-release` | `main` | `v*` | writes repository `octomaton` and `main`'s CI cache | this repository's `tag` ([versioned releases](releases.md)); its `main` is gone |
+| `ci-octomaton` | `ci-octomaton-ci` | none | none | reads the CI cache, writes pull requests' | nothing, since this repository's `ci` is gone ([CI caches](ci-caches.md)) |
 | `ci-fin` | `ci-fin-release` | `main` | none | writes repository `images` and Fin's CI cache | fin's `release` |
 | `ci-fin` | `ci-fin-preview` | none | none | writes repository `previews`, reads the CI cache | fin's `preview` |
 | `ci-fin` | `ci-fin-ci` | none | none | creates reports under `reports/fin/` of `arikkfir-tests`, reads client `fin-e2e`'s secret and the CI cache | fin's `ci` and `e2e` |

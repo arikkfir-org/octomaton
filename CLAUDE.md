@@ -34,7 +34,7 @@
 ## Work
 
 - The source lives on cobranch.app, in `kfirs/octomaton`. Every change is a branch there. Cobranch merges it into
-  `main` once jobs `ci/go`, `ci/manifests`, `links` and `pages` of `cobranch.yaml` pass and someone other than its
+  `main` once jobs `ci/go`, `ci/manifests`, `images`, `links` and `pages` of `cobranch.yaml` pass and someone other than its
   pusher approves it.
   GitHub's `arikkfir-org/octomaton` is a read-only mirror: never push there, and never open pull requests there
   (`docs/octomaton/designs/repository.md`).
@@ -45,8 +45,8 @@
 - Tekton files stay short and composed (https://docs.dev.kfirs.com/CONTRIBUTING.md, "Continuous integration"): a
   PipelineRun references its Pipeline (`pipelineRef`), or its inline `pipelineSpec` its Tasks (`taskRef`), by name,
   each in a file beside it (`<name>.pipeline.yaml`, `<name>.task.yaml`), steps that Tasks share are StepActions
-  (`<name>.step.yaml`), and a step names its command or runs a script file (`.tekton/scripts/`) rather than an inline
-  script of more than a few lines, as `ci` and `main` do (`docs/octomaton/designs/ci-caches.md`). A change to a long,
+  (`<name>.step.yaml`), and a step names its command or runs a script file rather than an inline
+  script of more than a few lines. A change to a long,
   inlined file splits what it touches.
 
 ## Docs
@@ -112,8 +112,8 @@
   reaches the hub through a `kfirs/infra` branch that bumps it, and a merge to `main` deploys nothing by itself. Nothing
   renders the root before its delivery. If a release renames an object that the root patches, kustomize skips the
   patch and reports nothing. Secrets only through the host; a NetworkPolicy is the host's too.
-- `main` must publish both images for every push to `main`, so it never gets a `paths` filter: a version retags the
-  images of a commit of `main`, and a host that follows `main` runs those of whatever commit it is at.
+- Every push to `main` must publish both images, so job `images` and its image roots never get a `paths` filter: a
+  version retags the images of a commit of `main`, and a host that follows `main` runs those of whatever commit it is at.
 - `octomaton` runs two replicas, spread over nodes, with a PodDisruptionBudget (`maxUnavailable: 1`). It needs no
   single-replica guard: every replica serves webhooks, and only the Lease holder reports, schedules and cleans up. The
   Go import page isn't here: `kfirs/infra`'s `go-import` serves it with every hub module domain's
@@ -138,13 +138,14 @@
 
 ## Commands
 
-- `make test`, `make lint`, `make manifests` (Docker), `make build`, `make image` (ko; needs registry credentials).
+- `make test`, `make lint`, `make manifests` (Docker), `make build`, `make image` (ko; needs registry credentials),
+  `make layouts` (ko; the images as OCI layouts in `.ci/images`, pushing nothing).
 - Every push to `main` publishes the images, tagged with the commit's short SHA. That is also the version the
-  binaries report. Pipeline `main` publishes them when the mirror pushes `main` to GitHub.
+  binaries report. Cobranch's delivery publishes the ones job `images` built.
 - A version is a tag `vX.Y.Z` on a commit of `main`, pushed to `kfirs/octomaton`. The mirror pushes it to GitHub, and
   pipeline `tag` adds it to the commit's images without rebuilding. Then a person publishes its GitHub release on that
   tag (`docs/octomaton/designs/releases.md`). A tag push runs the default branch's definitions. `tag` refuses any other
   tag, and a commit not on `main`.
 - `go run ./cmd/octomaton-lint -render .` prints the PipelineRuns as Octomaton would create them.
-- Do not add GitHub Actions workflows. Branches are checked by Cobranch's jobs (`cobranch.yaml`); images and versions
-  are published by Octomaton itself on the mirror (`.octomaton.yaml`).
+- Do not add GitHub Actions workflows. Branches are checked by Cobranch's jobs (`cobranch.yaml`), and its delivery
+  publishes the images of `main`; Octomaton itself, on the mirror (`.octomaton.yaml`), publishes only the versions.

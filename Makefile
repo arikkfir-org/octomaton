@@ -1,11 +1,12 @@
-# The version is the commit's short SHA, as pipeline main tags it.
+# The version is the commit's short SHA, as Cobranch's delivery tags the images.
 VERSION        ?= $(or $(shell git rev-parse HEAD 2>/dev/null | cut -c1-7),dev)
 IMAGES         ?= me-west1-docker.pkg.dev/arikkfir/octomaton
 GO             ?= go
 KO             ?= $(GO) run github.com/google/ko@v0.19.1
 K8S_IMAGE      ?= docker.io/alpine/k8s:1.37.1
+LAYOUTS        ?= .ci/images
 
-.PHONY: all test vet lint manifests build image tidy fmt clean
+.PHONY: all test vet lint manifests build image layouts tidy fmt clean
 
 all: test build
 
@@ -35,6 +36,11 @@ image:
 	@git diff --quiet HEAD || { echo "Commit your changes first: the images are tagged with the commit" >&2; exit 1; }
 	VERSION=$(VERSION) KO_DOCKER_REPO=$(IMAGES)/octomaton $(KO) build --bare --tags=$(VERSION) ./cmd/octomaton
 	VERSION=$(VERSION) KO_DOCKER_REPO=$(IMAGES)/octomaton-logs $(KO) build --bare --tags=$(VERSION) ./cmd/octomaton-logs
+
+## layouts: build the images of HEAD with ko as OCI image layouts under LAYOUTS, pushing nothing
+layouts:
+	VERSION=$(VERSION) KO_DOCKER_REPO=octomaton $(KO) build --push=false --bare --oci-layout-path=$(LAYOUTS)/octomaton ./cmd/octomaton
+	VERSION=$(VERSION) KO_DOCKER_REPO=octomaton-logs $(KO) build --push=false --bare --oci-layout-path=$(LAYOUTS)/octomaton-logs ./cmd/octomaton-logs
 
 tidy:
 	$(GO) mod tidy

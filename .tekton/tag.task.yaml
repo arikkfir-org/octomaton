@@ -42,7 +42,7 @@ spec:
           echo "Tag $TAG points at $REVISION, which is not on main: not a version" >&2
           exit 1
         fi
-    # The commit's images may still be building when its tag arrives: wait for them, then add the tag.
+    # The commit's images may still be on their way when its tag arrives: wait for them, then add the tag.
     - name: retag
       image: gcr.io/google.com/cloudsdktool/google-cloud-cli:587.0.0-slim
       env:
@@ -70,7 +70,7 @@ spec:
             fi
             tries=$((tries + 1))
             if [ "$tries" -gt 60 ]; then
-              echo "$REGISTRY/$image:$SHA is not published after 15 minutes: did main's build fail?" >&2
+              echo "$REGISTRY/$image:$SHA is not published after 15 minutes: did the delivery of main fail?" >&2
               exit 1
             fi
             echo "Waiting for $REGISTRY/$image:$SHA"

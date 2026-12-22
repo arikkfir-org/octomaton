@@ -189,7 +189,6 @@ delivery:
               url: https://sts.googleapis.com/v1/token
               scope: https://www.googleapis.com/auth/cloud-platform
         # The roots read production's images with the same identity: credentials sign in only where they publish.
-        # Written out twice, as Cobranch doesn't follow YAML aliases (ENG-565).
         sources:
           me-west1-docker.pkg.dev:
             username: oauth2accesstoken

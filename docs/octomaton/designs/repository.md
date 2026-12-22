@@ -23,7 +23,9 @@ The owner moved the hub's repositories from GitHub to cobranch.app. Fin moved fi
 ```mermaid
 flowchart LR
   P[A person or an agent] -->|push a branch| CB[cobranch.app<br/>kfirs/octomaton]
-  CB -->|jobs ci/go, ci/manifests, links, pages| J[Branch checks]
+  CB -->|jobs ci/go, ci/manifests, images, links, pages| J[Branch checks]
+  CB -->|delivery from main| I[image roots:<br/>images by short SHA]
+  I --> AR
   CB -->|merge into main| CB
   CB -->|mirror: every branch and tag| GH[GitHub<br/>arikkfir-org/octomaton]
   GH -->|push to main| M[pipeline main:<br/>images by short SHA]
@@ -39,9 +41,10 @@ flowchart LR
 | --- | --- | --- |
 | The source of truth | `kfirs/octomaton` on cobranch.app, public | Branches, reviews and merges happen there |
 | Branch checks | `cobranch.yaml`, jobs `ci/go` and `ci/manifests` | `ci/go` runs `make lint test build`. `ci/manifests` renders and validates `deploy/` and `deploy/logs/`. Both run on every push, and `main` requires both, with `links` and `pages` (Docs, below) |
-| Merging into `main` | `cobranch.yaml`, `branches.main` | The four jobs pass, and one person or agent other than the pusher approves |
+| Merging into `main` | `cobranch.yaml`, `branches.main` | The five jobs pass, and one person or agent other than the pusher approves |
 | The mirror | GitHub `arikkfir-org/octomaton`, public | Cobranch's GitHub App alone writes it. Root `github` of `kfirs/infra` declares it a mirror, so it has neither of the source repositories' rulesets |
-| Images and versions | `.octomaton.yaml`, pipelines `main` and `tag` | Unchanged. The mirror's pushes trigger them, as a person's push did ([versioned releases](releases.md)) |
+| Images | `cobranch.yaml`, job `images` and image roots `octomaton` and `octomaton-logs` | Job `images` builds both with ko on every branch push, without pushing, and keeps each as an artifact; `main` requires it. Environment `production`, of `main` alone, publishes those artifacts under the commit's short SHA ([the grant](https://cobranch.app/kfirs/infra/blob/main/docs/terraform/gcp.md#user-content-iam)). `.octomaton.yaml`'s pipeline `main` still publishes the same tags from the mirror, until one commit's images from both are compared and it is removed |
+| Versions | `.octomaton.yaml`, pipeline `tag` | Unchanged. The mirror's tag pushes trigger it ([versioned releases](releases.md)), until Cobranch delivers from tags |
 | Docs | `cobranch.yaml`, jobs `links` and `pages`, bucket root `pages` | `links` checks the pages' links on every branch push before the merge, against the branch's own pages composed with every other repository's published ones, so a branch may link a page it adds, and `pages` keeps `docs/` as an artifact; `main` requires both. Environment `production`, of `main` alone, writes that artifact to this repository's layer of the docs site, and deletes from it what `docs/` no longer holds ([the grants](https://cobranch.app/kfirs/infra/blob/main/docs/terraform/gcp.md#user-content-iam)) |
 | Dependency updates | `.github/dependabot.yml.old` | Off. Dependabot can't push to the mirror. Nothing proposes updates now |
 
@@ -49,7 +52,8 @@ flowchart LR
 
 | Decision | Why | Rejected |
 | --- | --- | --- |
-| Images and versions stay with Octomaton, on the mirror | Hosts pull images from Artifact Registry and `deploy/` from GitHub. Both keep working with no change for any host. The mirror's pushes trigger the pipelines as any push does | Publishing from Cobranch jobs: they would need a new grant on the registry, and gain nothing a host sees |
+| Images move to Cobranch's delivery, versions stay on the mirror for now | The owner wants `cobranch.yaml` alone to publish Octomaton. Hosts see the same registry, names and tags. Cobranch can't deliver from a tag yet, so pipeline `tag` stays until it can | Keeping both on the mirror, as the move first did: Octomaton's pipelines would outlive its pull requests |
+| The job builds, the delivery only copies | The image that reaches the registry is the one the merge queue's job built, and the job holds no credential | A job that pushes: it would run the repository's code with the registry's credentials |
 | Branch checks move to Cobranch jobs | A mirror gets no pull requests, so `.octomaton.yaml`'s `ci` never runs. The jobs run what `ci` ran. Cobranch merges only a branch that holds `main`'s tip, so the jobs checked what `main` gets, as the merge queue's run did | Checking only `main` after the merge |
 | A version is a tag pushed on cobranch.app | Cobranch deletes every ref on the mirror that it didn't push. A tag made on GitHub would vanish at the next sync | Tags made by GitHub releases, as before |
 | The GitHub release is published on the mirrored tag | Hosts that watch GitHub's releases still see every version | Dropping GitHub releases |

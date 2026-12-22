@@ -34,7 +34,7 @@
 ## Work
 
 - The source lives on cobranch.app, in `kfirs/octomaton`. Every change is a branch there. Cobranch merges it into
-  `main` once jobs `ci/go`, `ci/manifests`, `links` and `pages` of `cobranch.yaml` pass and someone other than its
+  `main` once jobs `ci/go`, `ci/manifests`, `images`, `links` and `pages` of `cobranch.yaml` pass and someone other than its
   pusher approves it.
   GitHub's `arikkfir-org/octomaton` is a read-only mirror: never push there, and never open pull requests there
   (`docs/octomaton/designs/repository.md`).
@@ -140,7 +140,8 @@
 
 - `make test`, `make lint`, `make manifests` (Docker), `make build`, `make image` (ko; needs registry credentials).
 - Every push to `main` publishes the images, tagged with the commit's short SHA. That is also the version the
-  binaries report. Pipeline `main` publishes them when the mirror pushes `main` to GitHub.
+  binaries report. Cobranch's delivery publishes the ones job `images` built, and pipeline `main` still publishes them
+  when the mirror pushes `main` to GitHub, until it is removed.
 - A version is a tag `vX.Y.Z` on a commit of `main`, pushed to `kfirs/octomaton`. The mirror pushes it to GitHub, and
   pipeline `tag` adds it to the commit's images without rebuilding. Then a person publishes its GitHub release on that
   tag (`docs/octomaton/designs/releases.md`). A tag push runs the default branch's definitions. `tag` refuses any other

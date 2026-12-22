@@ -1,13 +1,14 @@
-# Octomaton's branch checks on cobranch.app, where its source lives (docs/octomaton/designs/repository.md). GitHub's
-# arikkfir-org/octomaton is a read-only mirror of this repository: its pushes to main and its v* tags still run
-# pipelines main and tag of .octomaton.yaml there, which publish the images.
+# Octomaton's branch checks and deliveries on cobranch.app, where its source lives
+# (docs/octomaton/designs/repository.md). GitHub's arikkfir-org/octomaton is a read-only mirror of this repository:
+# its pushes to main and its v* tags still run pipelines main and tag of .octomaton.yaml there. Both publish main's
+# images until pipeline main is removed, and tag publishes the versions.
 #
-# What a merge into main needs: the four jobs passing on the branch's head, and one approval of it by a person or an
+# What a merge into main needs: the five jobs passing on the branch's head, and one approval of it by a person or an
 # agent other than whoever pushed or authored it.
 branches:
   main:
     requires:
-      annotations: [ci/go, ci/manifests, links, pages]
+      annotations: [ci/go, ci/manifests, images, links, pages]
       reviews:
         approvals: 1
 jobs:
@@ -52,6 +53,36 @@ jobs:
             requests: {cpu: 100m, memory: 256Mi}
             limits: {memory: 512Mi}
     timeout: 10m
+  # Builds both images with ko, as the Makefile does, and keeps each as an artifact, an OCI image layout. Pushes
+  # nothing and holds no credential. Go's caches and Git's safe.directory are set as ci/go's are.
+  images:
+    on:
+      # Not main: production publishes the images the merge queue built.
+      push:
+        branches: ["**", "!main"]
+    artifacts:
+      - source: /images/octomaton
+        size: 256Mi
+      - source: /images/octomaton-logs
+        size: 256Mi
+    pod:
+      containers:
+        - name: ko
+          image: golang:1.27.1
+          command: [make, layouts, LAYOUTS=/images]
+          env:
+            - {name: HOME, value: /tmp/home}
+            - {name: GOPATH, value: /tmp/go}
+            - {name: GOCACHE, value: /tmp/go-cache}
+            - {name: GOTOOLCHAIN, value: local}
+            - {name: GIT_CONFIG_COUNT, value: "1"}
+            - {name: GIT_CONFIG_KEY_0, value: safe.directory}
+            - {name: GIT_CONFIG_VALUE_0, value: /workspace}
+          # Sized as ci/go until real runs say otherwise: it compiles ko, then both servers.
+          resources:
+            requests: {cpu: "3", memory: 3Gi}
+            limits: {memory: 4Gi}
+    timeout: 20m
   # Checks the links of the pages under docs/ against the site as it would be with them: the checkout's pages and every
   # other repository's published ones. The docs-site image's entry point is the check. Google trusts the job of this
   # name, from this repository, to list the docs bucket's names.
@@ -93,6 +124,17 @@ jobs:
     timeout: 5m
 delivery:
   roots:
+    # The images of a commit of main, tagged with its short SHA, which is also the version the binaries report. They are
+    # the ones job images built in the merge queue: delivery builds nothing.
+    image:
+      octomaton:
+        source: {artifact: octomaton}
+        repository: octomaton
+        tags: ["${commit.short}"]
+      octomaton-logs:
+        source: {artifact: octomaton-logs}
+        repository: octomaton-logs
+        tags: ["${commit.short}"]
     bucket:
       # This repository's layer of the docs site: a page a commit removed is deleted from it. Only main publishes it.
       pages:
@@ -103,6 +145,15 @@ delivery:
   environments:
     production:
       branches: [main]
+      image:
+        registry: me-west1-docker.pkg.dev/arikkfir/octomaton
+        credentials:
+          username: oauth2accesstoken
+          idToken:
+            audience: //iam.googleapis.com/projects/8909046976/locations/global/workloadIdentityPools/cobranch-kfirs/providers/cobranch
+            exchange:
+              url: https://sts.googleapis.com/v1/token
+              scope: https://www.googleapis.com/auth/cloud-platform
       buckets:
         docs-site:
           url: gs://arikkfir-docs

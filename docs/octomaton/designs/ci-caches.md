@@ -1,5 +1,7 @@
 # CI caches
 
+**Superseded 2026-12-22**: pipelines `ci` and `main`, their Tekton files and these caches are gone. Jobs of `cobranch.yaml` check and build Octomaton, without a cache for now ([where the source lives](repository.md)). The page stays as the record of what they did.
+
 **Decision**: Octomaton's own pipelines keep Go's module and build caches in bucket `arikkfir-octomaton-ci-cache`, one
 archive per cache. `main`, on every push to `main`, restores `main`'s cache, builds and publishes the images with it,
 builds what `ci` compiles, then saves `main`'s cache. `ci` restores its pull request's cache, or `main`'s while the

@@ -3,8 +3,8 @@
 **Decision**: since 2026-12-18, Octomaton's source lives on cobranch.app, in repository
 [`kfirs/octomaton`](https://cobranch.app/kfirs/octomaton). People change it there, through branches that Cobranch
 merges. GitHub's [`arikkfir-org/octomaton`](https://github.com/arikkfir-org/octomaton) is a read-only mirror of it.
-Cobranch pushes every branch and tag to the mirror within seconds. The mirror's pushes to `main` and its `v*` tags
-still run pipelines `main` and `tag`, so images and versions are published as before.
+Cobranch pushes every branch and tag to the mirror within seconds. Since 2026-12-22 Cobranch's delivery publishes the
+images of `main`. The mirror's `v*` tags still run pipeline `tag`, so versions are published as before.
 
 ## Context
 
@@ -25,13 +25,11 @@ flowchart LR
   P[A person or an agent] -->|push a branch| CB[cobranch.app<br/>kfirs/octomaton]
   CB -->|jobs ci/go, ci/manifests, images, links, pages| J[Branch checks]
   CB -->|delivery from main| I[image roots:<br/>images by short SHA]
-  I --> AR
+  I --> AR[Artifact Registry]
   CB -->|merge into main| CB
   CB -->|mirror: every branch and tag| GH[GitHub<br/>arikkfir-org/octomaton]
-  GH -->|push to main| M[pipeline main:<br/>images by short SHA]
   GH -->|push of a v* tag| T[pipeline tag:<br/>images by version]
   CB -->|delivery from main| D[bucket root pages:<br/>the docs site]
-  M --> AR[Artifact Registry]
   T --> AR
   AR --> H[Hosts: the hub's kfirs/infra,<br/>and every other host]
   GH -->|deploy/ at a version| H
@@ -43,7 +41,7 @@ flowchart LR
 | Branch checks | `cobranch.yaml`, jobs `ci/go` and `ci/manifests` | `ci/go` runs `make lint test build`. `ci/manifests` renders and validates `deploy/` and `deploy/logs/`. Both run on every push, and `main` requires both, with `images` (Images, below) and `links` and `pages` (Docs, below) |
 | Merging into `main` | `cobranch.yaml`, `branches.main` | The five jobs pass, and one person or agent other than the pusher approves |
 | The mirror | GitHub `arikkfir-org/octomaton`, public | Cobranch's GitHub App alone writes it. Root `github` of `kfirs/infra` declares it a mirror, so it has neither of the source repositories' rulesets |
-| Images | `cobranch.yaml`, job `images` and image roots `octomaton` and `octomaton-logs` | Job `images` builds both with ko on every branch push, without pushing, and keeps each as an artifact; `main` requires it. Environment `production`, of `main` alone, publishes those artifacts under the commit's short SHA, `${commit.short}`, its first seven characters as the Makefile's `VERSION` and pipeline `tag` cut it ([the grant](https://cobranch.app/kfirs/infra/blob/main/docs/terraform/gcp.md#user-content-iam)). `.octomaton.yaml`'s pipeline `main` still publishes the same tags from the mirror, until one commit's images from both are compared and it is removed |
+| Images | `cobranch.yaml`, job `images` and image roots `octomaton` and `octomaton-logs` | Job `images` builds both with ko on every branch push, without pushing, and keeps each as an artifact; `main` requires it. Environment `production`, of `main` alone, publishes those artifacts under the commit's short SHA, `${commit.short}`, its first seven characters as the Makefile's `VERSION` and pipeline `tag` cut it ([the grant](https://cobranch.app/kfirs/infra/blob/main/docs/terraform/gcp.md#user-content-iam)). Pipeline `main` of `.octomaton.yaml`, which published them from the mirror, was removed once one commit's images from both were compared |
 | Versions | `.octomaton.yaml`, pipeline `tag` | Unchanged. The mirror's tag pushes trigger it ([versioned releases](releases.md)), until Cobranch delivers from tags |
 | Docs | `cobranch.yaml`, jobs `links` and `pages`, bucket root `pages` | `links` checks the pages' links on every branch push before the merge, against the branch's own pages composed with every other repository's published ones, so a branch may link a page it adds, and `pages` keeps `docs/` as an artifact; `main` requires both. Environment `production`, of `main` alone, writes that artifact to this repository's layer of the docs site, and deletes from it what `docs/` no longer holds ([the grants](https://cobranch.app/kfirs/infra/blob/main/docs/terraform/gcp.md#user-content-iam)) |
 | Dependency updates | `.github/dependabot.yml.old` | Off. Dependabot can't push to the mirror. Nothing proposes updates now |
@@ -80,9 +78,8 @@ flowchart LR
 
 ## Open questions
 
-- `.octomaton.yaml`'s `ci` pipeline, with its Tekton files, no longer runs. Removing it is a later change, with the
-  pages that still describe it: [CI caches](ci-caches.md) and the tenant table of
-  [phase 2](phase-2-octomaton.md).
+- Pipeline `tag` is the last thing `.octomaton.yaml` does here. It goes, with the file, `.tekton/` and their lint, once
+  Cobranch delivers from tags.
 - The mirror gets no pull requests, so GitHub's generated release notes hold only the compare link. What the notes
   should hold now is open.
 - Nothing proposes dependency updates since Dependabot is off. What replaces it is the owner's call.

@@ -1,7 +1,7 @@
 # Versioned releases
 
-**Decision**: besides the release of every commit on `main`, which pipeline `main` publishes tagged with the commit's
-short SHA, Octomaton has versions: a tag `v<version>` on a commit of `main`, and its
+**Decision**: besides the release of every commit on `main`, which Cobranch's delivery publishes tagged with the commit's
+short SHA ([where the source lives](repository.md)), Octomaton has versions: a tag `v<version>` on a commit of `main`, and its
 [GitHub release](https://github.com/arikkfir-org/octomaton/releases), titled `<version>`, whose notes are GitHub's
 generated ones plus a link to the [installation guide](../installation.md) at that tag. Since 2026-12-18 the tag is
 pushed to `kfirs/octomaton` on cobranch.app, and its mirror carries it to GitHub

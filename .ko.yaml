@@ -1,5 +1,5 @@
 # ko build configuration (https://ko.build/configuration/).
-# Images are built by job images of cobranch.yaml and by .tekton/main.yaml; the first one by hand (see README).
+# Images are built by job images of cobranch.yaml; the first one by hand (see README).
 # Pinned, so that two builds of a commit make one image.
 defaultBaseImage: gcr.io/distroless/static-debian13:nonroot@sha256:8ce6dd87e9823c5b48dcfb2c8604714ccb351ce59607327bcc4957448da279b5
 defaultPlatforms:
@@ -14,7 +14,7 @@ builds:
       - -trimpath
     ldflags:
       - -s -w
-      # VERSION when set (pipeline main, `make image` and `make layouts` set it), else the commit's short SHA,
+      # VERSION when set (`make image` and `make layouts` set it), else the commit's short SHA,
       # else "dev".
       - -X octomaton.dev/internal/system/buildinfo.version={{ or (index .Env "VERSION") (printf "%.7s" .Git.FullCommit) "dev" }}
   # The same build, of the step logs server.

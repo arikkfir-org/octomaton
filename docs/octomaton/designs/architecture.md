@@ -10,8 +10,8 @@
 
 Dependencies point inward: adapters use the services' vocabulary; services never import an adapter or a provider's
 SDK. Behaviour, configuration and every external name stay as they are. This reshapes
-[octomaton#1](https://github.com/arikkfir-org/octomaton/pull/1) before its review; it changes neither Octomaton's
-[configuration](https://github.com/arikkfir-org/octomaton#server-configuration) nor its [deployment](deployment.md).
+[octomaton#1](https://cobranch.app/kfirs/octomaton/commit/afa6953a665ac794331f6818f43d8fcbff59b004) before its review; it changes neither Octomaton's
+[configuration](https://cobranch.app/kfirs/octomaton/blob/main/README.md#user-content-server-configuration) nor its [deployment](deployment.md).
 What Octomaton does is in the [Phase 2 design](phase-2-octomaton.md).
 
 ## Why

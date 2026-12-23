@@ -1,18 +1,18 @@
 # Octomaton deployment
 
 **Decision**: Octomaton's Kubernetes manifests live with its code, in `deploy/` of
-[arikkfir-org/octomaton](https://github.com/arikkfir-org/octomaton), as a base any host applies as written: the
+[kfirs/octomaton](https://cobranch.app/kfirs/octomaton), as a base any host applies as written: the
 Namespace, the server's identity and RBAC, the server and its Service, and in `deploy/logs/` the step logs server for a
 host that wants it. Nothing in either names a host. The images are untagged, for the host to tag with the commit it
 deploys, and the servers read their settings from ConfigMaps and a Secret the host writes, by name. What a host
-provides, and how: the README's [Hosting Octomaton](https://github.com/arikkfir-org/octomaton#hosting-octomaton); why
+provides, and how: the README's [Hosting Octomaton](https://cobranch.app/kfirs/octomaton/blob/main/README.md#user-content-hosting-octomaton); why
 the base is cut where it is: [host-agnostic Octomaton](host-agnostic.md). The hub's installation is root `octomaton` of
 `kfirs/infra` on cobranch.app ([design](https://cobranch.app/kfirs/infra/blob/main/docs/designs/octomaton.md)). Pull requests:
-[octomaton#8](https://github.com/arikkfir-org/octomaton/pull/8),
+[octomaton#8](https://cobranch.app/kfirs/octomaton/commit/495cfd80346eecc772457208cb36009a5c19623e),
 [delivery#10](https://github.com/arikkfir-org/delivery/pull/10) (manifests with the code);
 [delivery#33](https://github.com/arikkfir-org/delivery/pull/33),
-[octomaton#24](https://github.com/arikkfir-org/octomaton/pull/24) (project, Namespace and overrides);
-[octomaton#39](https://github.com/arikkfir-org/octomaton/pull/39) and the slices after it (the host-agnostic base).
+[octomaton#24](https://cobranch.app/kfirs/octomaton/commit/5efc14590fe652cce4d52cc08282b5cb2c4dcecb) (project, Namespace and overrides);
+[octomaton#39](https://cobranch.app/kfirs/octomaton/commit/31811e2e5c6c3bb3656942c2c2352d3713c1c6fa) and the slices after it (the host-agnostic base).
 
 ## Context
 
@@ -75,7 +75,7 @@ all. A second Application at the same revision applies it with the same image ov
 
 ### RBAC
 
-What each grant is for: the README's [deployment](https://github.com/arikkfir-org/octomaton#deployment).
+What each grant is for: the README's [deployment](https://cobranch.app/kfirs/octomaton/blob/main/README.md#user-content-deployment).
 
 | Object | Grants |
 | --- | --- |
@@ -86,8 +86,8 @@ What each grant is for: the README's [deployment](https://github.com/arikkfir-or
 ## Configuration
 
 Both servers read environment variables only. What each variable means, and the defaults of those left unset: the
-README's [server configuration](https://github.com/arikkfir-org/octomaton#server-configuration) and
-[step logs server](https://github.com/arikkfir-org/octomaton#archived-step-logs-octomaton-logs). The values are the
+README's [server configuration](https://cobranch.app/kfirs/octomaton/blob/main/README.md#user-content-server-configuration) and
+[step logs server](https://cobranch.app/kfirs/octomaton/blob/main/README.md#user-content-archived-step-logs-octomaton-logs). The values are the
 host's ([the hub's](https://cobranch.app/kfirs/infra/blob/main/docs/designs/octomaton.md#user-content-settings)).
 
 | Source | `octomaton` | `octomaton-logs` |

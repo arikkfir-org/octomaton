@@ -392,7 +392,7 @@ organization:
 
 Octomaton's own pipelines, until `cobranch.yaml` replaced them on 2026-12-22: one checked every pull request, one
 published every commit of `main`, and one added a version to a commit's images. Their PipelineRun, Task and StepAction
-files are in [`.tekton/` at that commit](https://github.com/arikkfir-org/octomaton/tree/6a87d6af9e70f26ce0868241578b3704188de3b7/.tekton).
+files are in [`.tekton/` at that commit](https://cobranch.app/kfirs/octomaton/tree/6a87d6af9e70f26ce0868241578b3704188de3b7/.tekton).
 
 ```yaml
 apiVersion: octomaton.dev/v1
@@ -795,12 +795,10 @@ a release without a grant. Which release an installation runs is the host's choi
 
 A version is a tag `v<version>` on a commit of `main`, pushed to `kfirs/octomaton` on cobranch.app. Cobranch delivers
 it to environment `release`, which copies the commit's images, by digest, under the version, and the mirror carries the
-tag to GitHub within seconds. Then a person publishes its [GitHub release](https://github.com/arikkfir-org/octomaton/releases) on
-the tag that is already there, titled `<version>`, with GitHub's generated notes and a link to
-[installing Octomaton](docs/octomaton/installation.md) at that tag. The release creates no tag, so the mirror leaves it
-alone. A version is therefore the very image that commit of `main`
+tag to GitHub within seconds. The tag is the whole release: there is no release page, and what changed is the commits
+between two tags. A version is therefore the very image that commit of `main`
 published, and the binaries keep reporting the commit's short SHA (`service.version` in their telemetry): the version is a
-name in the registry and on GitHub. `release` takes only tags `v*.*.*` without a suffix (`v1.2.3-rc1` delivers
+name in the registry and in Git. `release` takes only tags `v*.*.*` without a suffix (`v1.2.3-rc1` delivers
 nothing), and fails the delivery of a tag whose commit `main` doesn't reach. Push the tag once `production` has
 published the commit's images: a tag that comes first fails, until environment `release` is redelivered.
 

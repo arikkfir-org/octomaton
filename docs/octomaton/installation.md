@@ -2,9 +2,10 @@
 
 Octomaton is a GitHub App that runs Tekton pipelines, hosted in a Kubernetes cluster of your own. This page installs
 it from nothing to a first green check, in the order the pieces depend on each other. The contract behind each step,
-every setting and every permission: the [README](https://github.com/arikkfir-org/octomaton#hosting-octomaton). A
+every setting and every permission: the [README](https://cobranch.app/kfirs/octomaton/blob/main/README.md#user-content-hosting-octomaton). A
 worked example: the hub's root `octomaton` of `kfirs/infra` on cobranch.app, the kustomization of step 3 with the hub's
-patches ([its design](https://cobranch.app/kfirs/infra/blob/main/docs/designs/octomaton.md)).
+patches, though its base still comes from the GitHub mirror until Cobranch's jobs can reach git.cobranch.app
+([ENG-601](https://linear.app/arikkfir/issue/ENG-601)) ([its design](https://cobranch.app/kfirs/infra/blob/main/docs/designs/octomaton.md)).
 
 ```mermaid
 flowchart LR
@@ -28,12 +29,12 @@ flowchart LR
 
 ## Pick a release
 
-Every [GitHub release](https://github.com/arikkfir-org/octomaton/releases) is a version `X.Y.Z`: its tag `vX.Y.Z` is
-the commit to apply `deploy/` from, and its images are `me-west1-docker.pkg.dev/arikkfir/octomaton/octomaton:vX.Y.Z`
-and `…/octomaton-logs:vX.Y.Z`, in a public repository that needs no credentials to pull from. Its notes link the commits
-since the previous version. A host that would rather follow `main` applies `deploy/` at a commit of `main` and
+A version `X.Y.Z` is a tag `vX.Y.Z` on a commit of `main` of [`kfirs/octomaton`](https://cobranch.app/kfirs/octomaton):
+the tag is the commit to apply `deploy/` from, and the images environment `release` publishes for it are `me-west1-docker.pkg.dev/arikkfir/octomaton/octomaton:vX.Y.Z`
+and `…/octomaton-logs:vX.Y.Z`, in a public repository that needs no credentials to pull from. What changed since the previous version is the commits
+between the two tags. A host that would rather follow `main` applies `deploy/` at a commit of `main` and
 tags the images with that commit's short SHA, which every push to `main` publishes
-([releases](https://github.com/arikkfir-org/octomaton#releases)). The steps below use a version; `vX.Y.Z` stands for
+([releases](https://cobranch.app/kfirs/octomaton/blob/main/README.md#user-content-releases)). The steps below use a version; `vX.Y.Z` stands for
 the one you picked.
 
 ## 1. Create the GitHub App
@@ -66,7 +67,7 @@ kubectl -n octomaton create secret generic octomaton-github \
 ```
 
 The ConfigMap holds the server's settings as environment variables
-([all of them](https://github.com/arikkfir-org/octomaton#server-configuration)). One is required: the owners whose
+([all of them](https://cobranch.app/kfirs/octomaton/blob/main/README.md#user-content-server-configuration)). One is required: the owners whose
 installations are served. The others below are the ones most installations set:
 
 ```yaml
@@ -95,7 +96,7 @@ your own holds the tag, and anything you add (labels, node placement, the annota
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
-  - https://github.com/arikkfir-org/octomaton//deploy?ref=vX.Y.Z
+  - https://git.cobranch.app/kfirs/octomaton.git//deploy?ref=vX.Y.Z
 images:
   - name: me-west1-docker.pkg.dev/arikkfir/octomaton/octomaton
     newTag: vX.Y.Z
@@ -106,7 +107,7 @@ kubectl apply -k octomaton/
 kubectl -n octomaton rollout status deployment/octomaton
 ```
 
-With Argo CD, an Application whose source is `deploy` of `https://github.com/arikkfir-org/octomaton` at
+With Argo CD, an Application whose source is `deploy` of `https://git.cobranch.app/kfirs/octomaton.git` at
 `targetRevision: vX.Y.Z`, with `kustomize.images` setting the same tag and `kustomize.patches` for your additions.
 Either way, never edit `deploy/`'s
 objects themselves: a host adds to them, so that the next release applies cleanly.
@@ -156,12 +157,12 @@ namespace is the isolation boundary: give its ServiceAccounts only what that rep
 annotate one that publishes or deploys with `octomaton.dev/branches: main` (and `octomaton.dev/tags: v*` for a
 pipeline that releases from version tags), so that no other branch's run can use it, and with
 `octomaton.dev/organization-pipelines` for an organization pipeline that may use it from any branch
-([security](https://github.com/arikkfir-org/octomaton#security)). Secrets a pipeline mounts live in this namespace too.
+([security](https://cobranch.app/kfirs/octomaton/blob/main/README.md#user-content-security)). Secrets a pipeline mounts live in this namespace too.
 
 ## 6. Declare a pipeline
 
 In the repository's root, `.octomaton.yaml` maps events to PipelineRun files
-([schema](https://github.com/arikkfir-org/octomaton#repository-configuration-octomatonyaml)). The smallest useful one
+([schema](https://cobranch.app/kfirs/octomaton/blob/main/README.md#user-content-repository-configuration-octomatonyaml)). The smallest useful one
 runs a check on every pull request and merge group:
 
 ```yaml
@@ -225,8 +226,8 @@ or ruleset once it passes.
 
 On GKE, the Tekton Dashboard loses a step's log when the autoscaler deletes the node its pod ran on. `deploy/logs/`
 adds `octomaton-logs`, a server that reads those logs from Cloud Logging
-([README](https://github.com/arikkfir-org/octomaton#archived-step-logs-octomaton-logs)). Apply it the same way as
-`deploy/` (`https://github.com/arikkfir-org/octomaton//deploy/logs?ref=vX.Y.Z`, the image `…/octomaton-logs:vX.Y.Z`),
+([README](https://cobranch.app/kfirs/octomaton/blob/main/README.md#user-content-archived-step-logs-octomaton-logs)). Apply it the same way as
+`deploy/` (`https://git.cobranch.app/kfirs/octomaton.git//deploy/logs?ref=vX.Y.Z`, the image `…/octomaton-logs:vX.Y.Z`),
 with ConfigMap `octomaton-logs` (`OCTOMATON_LOGS_VIEW`, `OCTOMATON_LOGS_CLUSTER`, `OCTOMATON_LOGS_LOCATION`), a
 Workload Identity binding of ServiceAccount `octomaton/octomaton-logs` to an identity with `roles/logging.viewAccessor`
 on the view, network admission from the Dashboard's pods, and the Dashboard's external logs URL set to
@@ -234,9 +235,9 @@ on the view, network admission from the Dashboard's pods, and the Dashboard's ex
 
 ## Upgrading
 
-Move the `ref` and the image tags to the new version together, after reading its
-[release notes](https://github.com/arikkfir-org/octomaton/releases): a release that changes an object a host patches,
-or a setting, says so there. The Deployments roll out by surging, so a replica of the new version is ready before one
+Move the `ref` and the image tags to the new version together, after reading the descriptions of the
+branches `main` merged between the two tags, on their pages on cobranch.app (`git log --first-parent vA..vB` names
+them): a branch that changes an object a host patches, or a setting, says so in its description. The Deployments roll out by surging, so a replica of the new version is ready before one
 of the old stops; running webhooks are not lost, since every replica serves them and GitHub redelivers a failed one.
 Rolling back is the same move, to the previous version.
 

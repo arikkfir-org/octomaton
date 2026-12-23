@@ -2,7 +2,7 @@
 
 **Decision**: since 2026-12-18, Octomaton's source lives on cobranch.app, in repository
 [`kfirs/octomaton`](https://cobranch.app/kfirs/octomaton). People change it there, through branches that Cobranch
-merges. GitHub's [`arikkfir-org/octomaton`](https://github.com/arikkfir-org/octomaton) is a read-only mirror of it.
+merges. GitHub's `arikkfir-org/octomaton` is a read-only mirror of it.
 Cobranch pushes every branch and tag to the mirror within seconds. Since 2026-12-22 Cobranch's deliveries publish the
 images of `main` and the versions, and Octomaton runs no pipeline of its own.
 
@@ -32,7 +32,8 @@ flowchart LR
   CB -->|delivery from main| D[bucket root pages:<br/>the docs site]
   V --> AR
   AR --> H[Hosts: the hub's kfirs/infra,<br/>and every other host]
-  GH -->|deploy/ at a version| H
+  CB -->|deploy/ at a version| H
+  GH -->|deploy/ at a version, for the hub until ENG-601| H
 ```
 
 | What | Where | How |
@@ -55,14 +56,15 @@ flowchart LR
 | The job builds, the delivery only copies | The image that reaches the registry is the one the merge queue's job built, and the job holds no credential | A job that pushes: it would run the repository's code with the registry's credentials |
 | Branch checks move to Cobranch jobs | A mirror gets no pull requests, so `.octomaton.yaml`'s `ci` never runs. The jobs run what `ci` ran. Cobranch merges only a branch that holds `main`'s tip, so the jobs checked what `main` gets, as the merge queue's run did | Checking only `main` after the merge |
 | A version is a tag pushed on cobranch.app | Cobranch deletes every ref on the mirror that it didn't push. A tag made on GitHub would vanish at the next sync | Tags made by GitHub releases, as before |
-| The GitHub release is published on the mirrored tag | Hosts that watch GitHub's releases still see every version | Dropping GitHub releases |
+| No release page | Until 2026-12-23 a GitHub release was published on the mirrored tag, so hosts that watch GitHub's releases saw every version. The owner dropped it, since the images are what hosts use ([versioned releases](releases.md)) | A GitHub release on each mirrored tag |
 | The pages are checked and published by Cobranch, from this repository | Tooling's organization pipelines `docs` and `docs-publish`, which did both on the mirror, are gone. A job checks links before the merge, where the mirror's pipeline could only fail after it | Publishing from the mirror with a pipeline of Octomaton's own: links would stay unchecked on branches |
 | The repository is public, in organization `kfirs`, made public | Octomaton is open source. The owner chose one organization for all KFIRS code. Visitors see only its public repositories | A new organization `octomaton`; a private repository with only the mirror public |
 
 ## Failure modes
 
-- **The mirror falls behind.** A host that reads `deploy/` from GitHub then gets it later; the images come from
-  Cobranch's delivery and are not held up. Cobranch shows the mirror's state, and a sync can be started again from the
+- **The mirror falls behind.** A host that still reads `deploy/` from GitHub, as the hub's does until Cobranch's jobs can reach
+  git.cobranch.app ([ENG-601](https://linear.app/arikkfir/issue/ENG-601)), then gets it later; hosts that read it from
+  cobranch.app, and the images, which come from Cobranch's delivery, are not held up. Cobranch shows the mirror's state, and a sync can be started again from the
   repository's settings.
 - **The delivery of `main` fails.** That commit has no images, and a host following `main` waits for them. Fix it and
   redeliver environment `production`.
@@ -85,7 +87,5 @@ flowchart LR
 
 ## Open questions
 
-- The mirror gets no pull requests, so GitHub's generated release notes hold only the compare link. What the notes
-  should hold now is open.
 - Nothing proposes dependency updates since Dependabot is off. What replaces it is the owner's call.
 - The jobs keep no Go cache, so every run builds from scratch.

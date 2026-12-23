@@ -1,6 +1,6 @@
 # A pull request's check goes red when the pull request is edited while the check runs
 
-**Status**: 🟡 fixed on `main` ([octomaton#58](https://github.com/arikkfir-org/octomaton/pull/58)), not released yet · **Seen in**: Octomaton v0.0.1, check `Linear`, at a second host; the hub's check `Docs` on 2026-10-24 · **Since**: v0.0.1 and before · **Issue**: [ENG-188](https://linear.app/arikkfir/issue/ENG-188)
+**Status**: 🟡 fixed on `main` ([octomaton#58](https://cobranch.app/kfirs/octomaton/commit/0e573ec607a0f90dd3dcbb5111ed1f09a493c69c)), not released yet · **Seen in**: Octomaton v0.0.1, check `Linear`, at a second host; the hub's check `Docs` on 2026-10-24 · **Since**: v0.0.1 and before · **Issue**: [ENG-188](https://linear.app/arikkfir/issue/ENG-188)
 
 ## 🎯 TL;DR
 
@@ -28,7 +28,7 @@ sequenceDiagram
 
 ## 💥 Root cause
 
-`supersede` and `keepLatest` in Octomaton's [`internal/services/runs/concurrency.go`](https://github.com/arikkfir-org/octomaton/blob/b3e7ec7/internal/services/runs/concurrency.go) return the error of step 4, cancelling the older run, and `start` takes it as its own failure: it aborts the new run, cancels it and fails check #2 with "The run could not be started". The older run, which nobody could stop, finishes on check #1, which GitHub no longer shows. [ENG-178](https://linear.app/arikkfir/issue/ENG-178) (octomaton#47) tolerates one refusal, a rival that has just finished, and no other.
+`supersede` and `keepLatest` in Octomaton's [`internal/services/runs/concurrency.go`](https://cobranch.app/kfirs/octomaton/blob/b3e7ec7e9a0007edd5add2c29877ab8f2b5bf41d/internal/services/runs/concurrency.go) return the error of step 4, cancelling the older run, and `start` takes it as its own failure: it aborts the new run, cancels it and fails check #2 with "The run could not be started". The older run, which nobody could stop, finishes on check #1, which GitHub no longer shows. [ENG-178](https://linear.app/arikkfir/issue/ENG-178) (octomaton#47) tolerates one refusal, a rival that has just finished, and no other.
 
 ```mermaid
 flowchart LR
@@ -88,7 +88,7 @@ Every host, on any pipeline under `supersede` or `latest`, whenever the cluster 
 
 ## 🩺 Still on `main`?
 
-🟡 Fixed on `main` by [octomaton#58](https://github.com/arikkfir-org/octomaton/pull/58), not released yet: v0.0.1, which every host runs, and `main` before it (`b3e7ec7`) abort the newer run.
+🟡 Fixed on `main` by [octomaton#58](https://cobranch.app/kfirs/octomaton/commit/0e573ec607a0f90dd3dcbb5111ed1f09a493c69c), not released yet: v0.0.1, which every host runs, and `main` before it (`b3e7ec7`) abort the newer run.
 
 ## 📊 Confidence
 
@@ -96,4 +96,4 @@ High for Octomaton's part: the failure reproduces on `main` and the fix's tests 
 
 ## 🏁 Outcome
 
-[ENG-188](https://linear.app/arikkfir/issue/ENG-188) and [octomaton#58](https://github.com/arikkfir-org/octomaton/pull/58): a rival Octomaton can't cancel is left as it is, and its check, no longer the newest of its name, doesn't count. Under `supersede` the newer run goes on beside the running rival, its check concluding with its own outcome. Under `latest` the rival is a waiting run: it keeps its turn, and the newer run waits for it, its check queued until then. It reaches a host with the next release and that host's pin bump. Until the second host finds what changes a running PipelineRun's spec on update, its superseded runs there run to their end instead of being cancelled.
+[ENG-188](https://linear.app/arikkfir/issue/ENG-188) and [octomaton#58](https://cobranch.app/kfirs/octomaton/commit/0e573ec607a0f90dd3dcbb5111ed1f09a493c69c): a rival Octomaton can't cancel is left as it is, and its check, no longer the newest of its name, doesn't count. Under `supersede` the newer run goes on beside the running rival, its check concluding with its own outcome. Under `latest` the rival is a waiting run: it keeps its turn, and the newer run waits for it, its check queued until then. It reaches a host with the next release and that host's pin bump. Until the second host finds what changes a running PipelineRun's spec on update, its superseded runs there run to their end instead of being cancelled.

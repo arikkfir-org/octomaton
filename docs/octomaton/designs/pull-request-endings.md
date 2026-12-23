@@ -5,7 +5,7 @@ moments a pull request's environment, or a queue entry's, is torn down. A pull r
 ready again for a pipeline that skips drafts) runs its pipelines again at the same commit, so whatever the teardown
 removed comes back too. Templates can tell a merge from an abandonment, why a merge group was destroyed, and which
 pull request it was for. Linear: [ENG-190](https://linear.app/arikkfir/issue/ENG-190); pull request:
-[#59](https://github.com/arikkfir-org/octomaton/pull/59).
+[#59](https://cobranch.app/kfirs/octomaton/commit/5c2774f671a175e230763ccfab6f69b9669e27f4).
 
 ## Context
 
@@ -72,8 +72,8 @@ Code:
   its pipelines.
 - `queuedPullRequest` in `internal/adapters/github/events.go` reads the number from the branch's name.
 
-The contract is the README's [triggers](https://github.com/arikkfir-org/octomaton#triggers) and
-[template context](https://github.com/arikkfir-org/octomaton#template-context).
+The contract is the README's [triggers](https://cobranch.app/kfirs/octomaton/blob/main/README.md#user-content-triggers) and
+[template context](https://cobranch.app/kfirs/octomaton/blob/main/README.md#user-content-template-context).
 
 ## Decisions
 

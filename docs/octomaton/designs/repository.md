@@ -33,6 +33,7 @@ flowchart LR
   V --> AR
   AR --> H[Hosts: the hub's kfirs/infra,<br/>and every other host]
   CB -->|deploy/ at a version| H
+  GH -->|deploy/ at a version, for the hub until ENG-601| H
 ```
 
 | What | Where | How |
@@ -61,7 +62,8 @@ flowchart LR
 
 ## Failure modes
 
-- **The mirror falls behind.** A host that still reads `deploy/` from GitHub then gets it later; hosts that read it from
+- **The mirror falls behind.** A host that still reads `deploy/` from GitHub, as the hub's does until Cobranch's jobs can reach
+  git.cobranch.app ([ENG-601](https://linear.app/arikkfir/issue/ENG-601)), then gets it later; hosts that read it from
   cobranch.app, and the images, which come from Cobranch's delivery, are not held up. Cobranch shows the mirror's state, and a sync can be started again from the
   repository's settings.
 - **The delivery of `main` fails.** That commit has no images, and a host following `main` waits for them. Fix it and

@@ -1,4 +1,7 @@
-# Where Octomaton's source lives
+---
+title: "Where Octomaton's source lives"
+description: Octomaton's source lives on cobranch.app, which checks it, publishes its images and versions, and mirrors it to GitHub.
+---
 
 **Decision**: since 2026-12-18, Octomaton's source lives on cobranch.app, in repository
 [`kfirs/octomaton`](https://cobranch.app/kfirs/octomaton). People change it there, through branches that Cobranch
@@ -33,7 +36,6 @@ flowchart LR
   V --> AR
   AR --> H[Hosts: the hub's kfirs/infra,<br/>and every other host]
   CB -->|deploy/ at a version| H
-  GH -->|deploy/ at a version, for the hub until ENG-601| H
 ```
 
 | What | Where | How |
@@ -62,9 +64,8 @@ flowchart LR
 
 ## Failure modes
 
-- **The mirror falls behind.** A host that still reads `deploy/` from GitHub, as the hub's does until Cobranch's jobs can reach
-  git.cobranch.app ([ENG-601](https://linear.app/arikkfir/issue/ENG-601)), then gets it later; hosts that read it from
-  cobranch.app, and the images, which come from Cobranch's delivery, are not held up. Cobranch shows the mirror's state, and a sync can be started again from the
+- **The mirror falls behind.** A host that still reads `deploy/` from GitHub gets it later; hosts that read it from
+  cobranch.app, the hub's included, and the images, which come from Cobranch's delivery, are not held up. Cobranch shows the mirror's state, and a sync can be started again from the
   repository's settings.
 - **The delivery of `main` fails.** That commit has no images, and a host following `main` waits for them. Fix it and
   redeliver environment `production`.

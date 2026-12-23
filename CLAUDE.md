@@ -37,7 +37,7 @@
   `main` once jobs `ci/go`, `ci/manifests`, `images`, `links` and `pages` of `cobranch.yaml` pass and someone other than its
   pusher approves it.
   GitHub's `arikkfir-org/octomaton` is a read-only mirror: never push there, and never open pull requests there
-  (`docs/octomaton/designs/repository.md`).
+  (`docs/octomaton/designs/repository.mdx`).
 - Large tasks run as Linear projects (https://docs.dev.kfirs.com/CONTRIBUTING.md, "Projects"): suggest one to your
   person and create it once they agree; one issue per slice, however many pull requests it takes; slices preferably
   self-contained and deployable on their own; keep the project's status current, with an update at each milestone or

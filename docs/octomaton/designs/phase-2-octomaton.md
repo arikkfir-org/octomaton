@@ -116,13 +116,11 @@ flowchart LR
 | every | `docs-publisher` | `main` | none | writes its repository's layer of `arikkfir-docs` | nothing, since Cobranch's deliveries publish them |
 | every | `reviewer` | none | none | nothing, and it mounts no token | the organization pipeline `review` ([pull request reviewers](pr-reviewer.md)) |
 | `ci-tooling` | `ci-tooling-publish` | `main` | none | writes bucket `arikkfir-claude` and repository `images` | tooling's `publish` and `reviewer-image` |
-| `ci-octomaton` | `ci-octomaton-release` | `main` | `v*` | writes repository `octomaton` and `main`'s CI cache | nothing, since Cobranch's deliveries publish this repository's images and versions ([versioned releases](releases.md)) |
-| `ci-octomaton` | `ci-octomaton-ci` | none | none | reads the CI cache, writes pull requests' | nothing, since this repository's `ci` is gone ([CI caches](ci-caches.md)) |
 | `ci-fin` | `ci-fin-release` | `main` | none | writes repository `images` and Fin's CI cache | fin's `release` |
 | `ci-fin` | `ci-fin-preview` | none | none | writes repository `previews`, reads the CI cache | fin's `preview` |
 | `ci-fin` | `ci-fin-ci` | none | none | creates reports under `reports/fin/` of `arikkfir-tests`, reads client `fin-e2e`'s secret and the CI cache | fin's `ci` and `e2e` |
 
-Fin's `ci-fin-preview` and `ci-fin-ci`, and `ci-octomaton-ci`, carry no annotation, since pull requests' runs need them: what they write reaches only pull requests' environments, the tests site, behind the hub's sign-in, and pull requests' CI caches. Every grant: root `gcp` of `kfirs/infra` ([IAM](https://cobranch.app/kfirs/infra/blob/main/docs/terraform/gcp.md#user-content-iam)); what Octomaton may do in a tenant: ClusterRole [`octomaton-tenant`](deployment.md#rbac).
+Fin's `ci-fin-preview` and `ci-fin-ci` carry no annotation, since pull requests' runs need them: what they write reaches only pull requests' environments, and the tests site, behind the hub's sign-in. Tenant `ci-octomaton` holds only the base, since Cobranch's deliveries publish Octomaton's images and versions ([versioned releases](releases.md)). Every grant: root `gcp` of `kfirs/infra` ([IAM](https://cobranch.app/kfirs/infra/blob/main/docs/terraform/gcp.md#user-content-iam)); what Octomaton may do in a tenant: ClusterRole [`octomaton-tenant`](deployment.md#rbac).
 
 ### ServiceAccount branches
 
@@ -147,7 +145,7 @@ A run's PipelineRun file comes from the commit under test, so a pull request's r
 | `ci-octomaton` | push to repository `images` | overwrite the tag Octomaton runs from, so a restart runs that code with the GitHub App's private key |
 | `ci-docs` | write bucket `arikkfir-docs` | rewrite the docs site |
 
-ENG-50 moved those roles to the ServiceAccounts above; `ci-docs`'s went with ENG-49, when the docs site moved its publishing to `docs-publisher`.
+ENG-50 moved those roles to the ServiceAccounts above, and `ci-octomaton`'s to `ci-octomaton-release`, which [ENG-560](https://linear.app/arikkfir/issue/ENG-560) removed; `ci-docs`'s went with ENG-49, when the docs site moved its publishing to `docs-publisher`.
 
 ## Process
 

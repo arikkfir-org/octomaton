@@ -4,7 +4,8 @@ Octomaton is a GitHub App that runs Tekton pipelines, hosted in a Kubernetes clu
 it from nothing to a first green check, in the order the pieces depend on each other. The contract behind each step,
 every setting and every permission: the [README](https://cobranch.app/kfirs/octomaton/blob/main/README.md#user-content-hosting-octomaton). A
 worked example: the hub's root `octomaton` of `kfirs/infra` on cobranch.app, the kustomization of step 3 with the hub's
-patches ([its design](https://cobranch.app/kfirs/infra/blob/main/docs/designs/octomaton.md)).
+patches, though its base still comes from the GitHub mirror until Cobranch's jobs can reach git.cobranch.app
+([ENG-601](https://linear.app/arikkfir/issue/ENG-601)) ([its design](https://cobranch.app/kfirs/infra/blob/main/docs/designs/octomaton.md)).
 
 ```mermaid
 flowchart LR

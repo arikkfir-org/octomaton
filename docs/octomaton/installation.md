@@ -28,7 +28,7 @@ flowchart LR
 
 ## Pick a release
 
-Every tag `vX.Y.Z` of `kfirs/octomaton` is a version `X.Y.Z`: the tag is
+Every tag `vX.Y.Z` of [`kfirs/octomaton`](https://cobranch.app/kfirs/octomaton) is a version `X.Y.Z`: the tag is
 the commit to apply `deploy/` from, and its images are `me-west1-docker.pkg.dev/arikkfir/octomaton/octomaton:vX.Y.Z`
 and `…/octomaton-logs:vX.Y.Z`, in a public repository that needs no credentials to pull from. What changed since the previous version is the commits
 between the two tags. A host that would rather follow `main` applies `deploy/` at a commit of `main` and

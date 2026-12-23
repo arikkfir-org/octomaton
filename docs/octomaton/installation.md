@@ -28,8 +28,8 @@ flowchart LR
 
 ## Pick a release
 
-Every tag `vX.Y.Z` of [`kfirs/octomaton`](https://cobranch.app/kfirs/octomaton) is a version `X.Y.Z`: the tag is
-the commit to apply `deploy/` from, and its images are `me-west1-docker.pkg.dev/arikkfir/octomaton/octomaton:vX.Y.Z`
+A version `X.Y.Z` is a tag `vX.Y.Z` on a commit of `main` of [`kfirs/octomaton`](https://cobranch.app/kfirs/octomaton):
+the tag is the commit to apply `deploy/` from, and the images environment `release` publishes for it are `me-west1-docker.pkg.dev/arikkfir/octomaton/octomaton:vX.Y.Z`
 and `…/octomaton-logs:vX.Y.Z`, in a public repository that needs no credentials to pull from. What changed since the previous version is the commits
 between the two tags. A host that would rather follow `main` applies `deploy/` at a commit of `main` and
 tags the images with that commit's short SHA, which every push to `main` publishes

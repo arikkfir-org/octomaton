@@ -234,9 +234,9 @@ on the view, network admission from the Dashboard's pods, and the Dashboard's ex
 
 ## Upgrading
 
-Move the `ref` and the image tags to the new version together, after reading what `main`
-merged between the two tags (`git log --first-parent vA..vB`): a merge that changes an object a host patches, or a
-setting, says so in its message. The Deployments roll out by surging, so a replica of the new version is ready before one
+Move the `ref` and the image tags to the new version together, after reading the descriptions of the
+branches `main` merged between the two tags, on their pages on cobranch.app (`git log --first-parent vA..vB` names
+them): a branch that changes an object a host patches, or a setting, says so in its description. The Deployments roll out by surging, so a replica of the new version is ready before one
 of the old stops; running webhooks are not lost, since every replica serves them and GitHub redelivers a failed one.
 Rolling back is the same move, to the previous version.
 

@@ -28,7 +28,7 @@ sequenceDiagram
 
 ## 💥 Root cause
 
-`supersede` and `keepLatest` in Octomaton's [`internal/services/runs/concurrency.go`](https://cobranch.app/kfirs/octomaton/blob/b3e7ec7/internal/services/runs/concurrency.go) return the error of step 4, cancelling the older run, and `start` takes it as its own failure: it aborts the new run, cancels it and fails check #2 with "The run could not be started". The older run, which nobody could stop, finishes on check #1, which GitHub no longer shows. [ENG-178](https://linear.app/arikkfir/issue/ENG-178) (octomaton#47) tolerates one refusal, a rival that has just finished, and no other.
+`supersede` and `keepLatest` in Octomaton's [`internal/services/runs/concurrency.go`](https://cobranch.app/kfirs/octomaton/blob/b3e7ec7e9a0007edd5add2c29877ab8f2b5bf41d/internal/services/runs/concurrency.go) return the error of step 4, cancelling the older run, and `start` takes it as its own failure: it aborts the new run, cancels it and fails check #2 with "The run could not be started". The older run, which nobody could stop, finishes on check #1, which GitHub no longer shows. [ENG-178](https://linear.app/arikkfir/issue/ENG-178) (octomaton#47) tolerates one refusal, a rival that has just finished, and no other.
 
 ```mermaid
 flowchart LR

@@ -43,7 +43,7 @@ the pattern for everything below: the host's decisions live with the host.
 
 ```mermaid
 flowchart LR
-  subgraph O["arikkfir-org/octomaton: deploy/, applied as written"]
+  subgraph O["kfirs/octomaton: deploy/, applied as written"]
     NS[Namespace octomaton]
     SA[ServiceAccount octomaton]
     RBAC[ClusterRoles, bindings, Role leases]

@@ -1,12 +1,12 @@
 # Versioned releases
 
 **Decision**: besides the release of every commit on `main`, which Cobranch's delivery publishes tagged with the commit's
-short SHA ([where the source lives](repository.md)), Octomaton has versions: a tag `v<version>` on a commit of `main`, and nothing else. Until 2026-12-23 each also had a
+short SHA ([where the source lives](repository.mdx)), Octomaton has versions: a tag `v<version>` on a commit of `main`, and nothing else. Until 2026-12-23 each also had a
 GitHub release, titled `<version>`, whose notes were GitHub's generated ones plus a link to the
-[installation guide](../installation.md) at that tag; the owner dropped it, since Cobranch has no release page and the
+[installation guide](../installation.mdx) at that tag; the owner dropped it, since Cobranch has no release page and the
 images are what hosts use ([ENG-599](https://linear.app/arikkfir/issue/ENG-599)). Since 2026-12-18 the tag is
 pushed to `kfirs/octomaton` on cobranch.app, and its mirror carries it to GitHub
-([where the source lives](repository.md)). Since 2026-12-22 Cobranch delivers the tag to environment `release` of
+([where the source lives](repository.mdx)). Since 2026-12-22 Cobranch delivers the tag to environment `release` of
 `cobranch.yaml`, which copies the tagged commit's images, by digest, under the version, rebuilding nothing: a version
 is the image that commit of `main` published. Until then pipeline `tag` did it from the mirror, as
 `ci-octomaton-release`, which admitted version tags through a second annotation, `octomaton.dev/tags`, that Octomaton
@@ -46,7 +46,7 @@ sequenceDiagram
 | Definitions | `adapters/github/events.go` | A tag push reads `.octomaton.yaml` and the PipelineRun at the default branch, like a comment command or a schedule, and runs the tagged commit. So a tag runs only reviewed definitions, in every repository |
 | Check | `adapters/tekton/serviceaccounts.go` | A ServiceAccount with either annotation is restricted: a branch's run must match a branch glob, a tag push a tag glob. Branches alone still refuse every tag push, as before; tags alone refuse every branch's run. A third annotation, `octomaton.dev/organization-pipelines`, later also admitted the organization pipelines it lists, whatever their branch or tag ([organization pipelines on restricted ServiceAccounts](organization-pipeline-accounts.md)) |
 | Until 2026-12-23 | GitHub releases | Published on the mirrored tag `v<version>`, title `<version>`, GitHub's generated notes (the compare link, and the pull requests since the previous version while there were any) plus a line linking the installation guide at the tag |
-| Guide | [`installation.md`](../installation.md) | From nothing to a first check: the App, the Secret and ConfigMap, `deploy/` at a version, the route, tenants, a first pipeline, the step logs server, upgrading |
+| Guide | [`installation.mdx`](../installation.mdx) | From nothing to a first check: the App, the Secret and ConfigMap, `deploy/` at a version, the route, tenants, a first pipeline, the step logs server, upgrading |
 
 ## Decisions
 
@@ -88,7 +88,7 @@ sequenceDiagram
 4. The first version, `v0.0.1` (`59cf68d`), drafted on GitHub with generated notes, read, then published.
 5. arikkfir-org/delivery#85: the hub's Applications pin `v0.0.1` instead of following `main`.
 6. 2026-12-18: the source moves to `kfirs/octomaton` on cobranch.app, and GitHub becomes its mirror
-   ([where the source lives](repository.md)). Tags are pushed there; releases are published on the mirrored tags.
+   ([where the source lives](repository.mdx)). Tags are pushed there; releases are published on the mirrored tags.
 7. 2026-12-22: Cobranch's environment `release` publishes versions; pipeline `tag`, `.octomaton.yaml` and `.tekton/`
    are gone ([ENG-559](https://linear.app/arikkfir/issue/ENG-559)).
 8. 2026-12-23: a version is its tag alone, with no GitHub release; what changed is `main`'s merges between two tags

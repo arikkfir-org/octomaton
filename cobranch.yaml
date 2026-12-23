@@ -1,5 +1,5 @@
 # Octomaton's branch checks and deliveries on cobranch.app, where its source lives
-# (docs/octomaton/designs/repository.md). GitHub's arikkfir-org/octomaton is a read-only mirror of this repository.
+# (docs/octomaton/designs/repository.mdx). GitHub's arikkfir-org/octomaton is a read-only mirror of this repository.
 #
 # What a merge into main needs: the five jobs passing on the branch's head, and one approval of it by a person or an
 # agent other than whoever pushed or authored it.

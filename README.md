@@ -81,7 +81,7 @@ servers read their settings from objects the host writes, by name. A host provid
 | Additions to `deploy/`'s objects: labels on the Namespace, annotations on the ServiceAccounts (a Workload Identity binding), node selectors and tolerations on the Deployments | Kustomize patches, in the Application's `kustomize.patches` or an overlay |
 | Validation of `deploy/` as the host renders it | The host's CI renders `deploy/` with its options; this repository's validates `deploy/` as written only |
 
-Step by step, with the commands: [installing Octomaton](docs/octomaton/installation.md).
+Step by step, with the commands: [installing Octomaton](docs/octomaton/installation.mdx).
 
 Both Deployments restart when their ConfigMap or Secret changes (Reloader's `reloader.stakater.com/auto`), where the
 host runs Reloader. A missing ConfigMap or Secret holds the pod in `CreateContainerConfigError` until the host provides
@@ -779,14 +779,14 @@ services. The layering itself is tested by `internal/architecture`, which fails 
 Octomaton is released two ways, both from `main`
 ([design](docs/octomaton/designs/releases.md)). Its source lives on cobranch.app, in
 [`kfirs/octomaton`](https://cobranch.app/kfirs/octomaton), and GitHub's `arikkfir-org/octomaton` is a read-only mirror
-of it ([design](docs/octomaton/designs/repository.md)). Cobranch's jobs in `cobranch.yaml`
+of it ([design](docs/octomaton/designs/repository.mdx)). Cobranch's jobs in `cobranch.yaml`
 check every branch push before the merge (`deploy/` rendered and validated, vet, race tests, build, the images'
 build, the pages' links), and its deliveries publish `docs/` to the hub's docs site from `main`, and the images.
 Cobranch's delivery of `main` publishes the images that job `images` built: `octomaton` and `octomaton-logs`, to `me-west1-docker.pkg.dev/arikkfir/octomaton/`, a
 public repository of Octomaton's own
 ([Artifact Registry](https://cobranch.app/kfirs/infra/blob/main/docs/terraform/gcp.md#user-content-artifact-registry)), so any installation pulls
 a release without a grant. Which release an installation runs is the host's choice
-([installing Octomaton](docs/octomaton/installation.md)).
+([installing Octomaton](docs/octomaton/installation.mdx)).
 
 | Release | Trigger | Published by | Image tags |
 | --- | --- | --- | --- |

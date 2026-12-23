@@ -15,7 +15,7 @@ sequenceDiagram
   participant U as go install
   participant P as proxy.golang.org
   participant D as octomaton.dev
-  participant G as GitHub repository
+  participant G as git.cobranch.app/kfirs/octomaton
   U->>P: octomaton.dev/cmd/octomaton@latest
   P->>D: GET /cmd/octomaton?go-get=1
   D-->>P: go-import tag (prefix octomaton.dev)
@@ -32,6 +32,7 @@ sequenceDiagram
 | Octomaton's names live under `octomaton.dev`: webhook, Go module, labels `octomaton.dev/…`, API group `octomaton.dev/v1` | Octomaton is a product; `kfirs.com/` names belong to the hub, the way Google's labels use `google.com/` rather than Alphabet's domain | `octomaton.kfirs.com/…` labels, a webhook under `dev.kfirs.com` |
 | Module path `octomaton.dev` | Short, owned, and independent of where the repository lives; `go install` works through the `go-import` tag | `github.com/arikkfir-org/octomaton` (imports follow repository renames); `octo` (not installable, and dotless paths are reserved for the standard library) |
 | The hub serves the domain | Cloud DNS, cert-manager and the public gateway already exist; everything stays in Terraform and the hub's delivery ([the hub's installation](https://cobranch.app/kfirs/infra/blob/main/docs/designs/octomaton.md)) | GitHub Pages |
+| The tag points at Cobranch, `https://git.cobranch.app/kfirs/octomaton.git` | The source lives there, public and cloned without credentials, and Cobranch publishes the images and versions; the module resolves without GitHub. The mirror holds the same commits and tags, so no checksum changed | The GitHub mirror `arikkfir-org/octomaton`, which the tag named until 2026-12-23 ([ENG-568](https://linear.app/arikkfir/issue/ENG-568)) |
 | One host, two backends | The webhook stays the only path that reaches Octomaton; the rest is a static answer | A separate webhook host |
 | Caddy, the hub's one `go-import` for every module domain ([design](https://cobranch.app/kfirs/infra/blob/main/docs/designs/go-import-pages.md)) | No code to maintain; one workload answers for every hub module domain | Serving the tag from Octomaton itself; a Caddy of Octomaton's own in its namespace, which it ran until October 2026 |
 | A certificate and listener of its own | A problem with the new domain can't block renewal of the `*.kfirs.com` certificate | A SAN on the wildcard certificate |

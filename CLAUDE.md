@@ -62,7 +62,7 @@
 ## Code
 
 - Go 1.27; module `octomaton.dev` (a vanity path: `https://octomaton.dev` serves the `go-import` tag pointing at
-  `github.com/arikkfir-org/octomaton`).
+  `https://git.cobranch.app/kfirs/octomaton.git`).
 - Layers (see README.md → Architecture): `internal/services` hold the CI logic in Octomaton's own terms;
   `internal/services/ci` defines the vocabulary and the ports (`CodeHost`, `Runner`). `internal/adapters` implement the
   ports (`github`, `tekton`) and the plumbing (`http`, `kube`, `leader`, `relay`); `logs` is `octomaton-logs`, the step

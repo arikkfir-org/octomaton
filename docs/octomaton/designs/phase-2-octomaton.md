@@ -2,7 +2,7 @@
 
 **Goal**: replace GitHub Actions. A GitHub App delivers webhooks to Octomaton in GKE; Octomaton runs the Tekton
 `PipelineRun`s that the repository's root `.octomaton.yaml` maps to those events and reports each one as a GitHub
-check run. Code: [arikkfir-org/octomaton](https://github.com/arikkfir-org/octomaton). Names and wiring:
+check run. Code: [kfirs/octomaton](https://cobranch.app/kfirs/octomaton). Names and wiring:
 [deployment](deployment.md). The GitHub App, domain, webhook host and Go module path: [octomaton.dev](octomaton-dev.md).
 
 ## Principles
@@ -63,7 +63,7 @@ pipelines:
 ```
 
 The full schema and template context are in the
-[README](https://github.com/arikkfir-org/octomaton#repository-configuration-octomatonyaml).
+[README](https://cobranch.app/kfirs/octomaton/blob/main/README.md#user-content-repository-configuration-octomatonyaml).
 
 ## Behaviour
 
@@ -171,7 +171,7 @@ flowchart TD
 
 Telemetry follows where the process runs. On GKE (a pod with a GCP metadata server), everything goes to Google Cloud,
 linked by trace ID; anywhere else, logs are text and nothing is exported. Variables:
-[server configuration](https://github.com/arikkfir-org/octomaton#server-configuration); the hub's values and grants:
+[server configuration](https://cobranch.app/kfirs/octomaton/blob/main/README.md#user-content-server-configuration); the hub's values and grants:
 [deployment](deployment.md#endpoints-and-telemetry).
 
 ```mermaid
@@ -220,7 +220,7 @@ flowchart LR
 
 ## Rollout
 
-1. Create the GitHub App (permissions and events in the [README](https://github.com/arikkfir-org/octomaton#github-app)); store its ID, key
+1. Create the GitHub App (permissions and events in the [README](https://cobranch.app/kfirs/octomaton/blob/main/README.md#user-content-github-app)); store its ID, key
    and webhook secret in Secret Manager.
 2. Build the first image locally with `ko` (see the [bootstrap runbook](https://cobranch.app/kfirs/infra/blob/main/docs/runbooks/bootstrap.md)); afterwards
    Octomaton builds itself: every push to `main` publishes an image tagged with the commit's short SHA.

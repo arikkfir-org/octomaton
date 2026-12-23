@@ -143,7 +143,7 @@
   binaries report. Cobranch's delivery publishes the ones job `images` built.
 - A version is a tag `vX.Y.Z` on a commit of `main`, pushed to `kfirs/octomaton`. Cobranch delivers it to environment
   `release`, which copies the commit's images under the version without rebuilding, and the mirror pushes it to GitHub.
-  Then a person publishes its GitHub release on that tag (`docs/octomaton/designs/releases.md`). `release` takes no
+  The tag is the whole release: there is no release page (`docs/octomaton/designs/releases.md`). `release` takes no
   tag with a suffix, and fails a tag of a commit `main` doesn't reach.
 - `go run ./cmd/octomaton-lint -render PATH` prints a repository's PipelineRuns as Octomaton would create them.
 - Do not add GitHub Actions workflows, nor an `.octomaton.yaml` of this repository's own. Branches are checked by

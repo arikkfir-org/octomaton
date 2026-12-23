@@ -14,7 +14,7 @@ rendering checked checks it in its own CI; the hub no longer does. Context and t
 
 The code is already host-agnostic: it names no owner, repository or namespace (the organization repository and the
 allowed owners are settings), reads only environment variables, publishes its images to a public repository
-([octomaton#37](https://github.com/arikkfir-org/octomaton/pull/37)), and exports telemetry only where it finds a GCP
+([octomaton#37](https://cobranch.app/kfirs/octomaton/commit/e216f9b43b2aa72a9a59e65985d7501dfc8445e2)), and exports telemetry only where it finds a GCP
 metadata server. The repository around the code is not. Today it carries the hub:
 
 | Where | What is the hub's |
@@ -119,11 +119,11 @@ What an installation provides, in the order a new host meets it. This is the REA
 
 | The host provides | How the hub does it | How a second host does it |
 | --- | --- | --- |
-| A GitHub App with the [permissions and events the README lists](https://github.com/arikkfir-org/octomaton#github-app), installed where Octomaton serves, its webhook at `https://<host>/github/hooks` | App `octomaton-dev`, created by hand ([the hub's installation](https://cobranch.app/kfirs/infra/blob/main/docs/designs/octomaton.md#user-content-the-github-app)) | An App of its own |
+| A GitHub App with the [permissions and events the README lists](https://cobranch.app/kfirs/octomaton/blob/main/README.md#user-content-github-app), installed where Octomaton serves, its webhook at `https://<host>/github/hooks` | App `octomaton-dev`, created by hand ([the hub's installation](https://cobranch.app/kfirs/infra/blob/main/docs/designs/octomaton.md#user-content-the-github-app)) | An App of its own |
 | Secret `octomaton-github` in namespace `octomaton`, keys `app-id`, `private-key`, `webhook-secret` | An ExternalSecret on `gcp-secret-manager`, values in Secret Manager | An ExternalSecret on its own store, values in Secret Manager |
-| ConfigMap `octomaton`: the [server's settings](https://github.com/arikkfir-org/octomaton#server-configuration); `OCTOMATON_GITHUB_ALLOWED_OWNERS` required | `arikkfir-org`, `https://tekton.dev.kfirs.com`, Argo CD's webhook, `tooling` | Its own owner and Dashboard URL, Argo CD's webhook, its organization repository |
+| ConfigMap `octomaton`: the [server's settings](https://cobranch.app/kfirs/octomaton/blob/main/README.md#user-content-server-configuration); `OCTOMATON_GITHUB_ALLOWED_OWNERS` required | `arikkfir-org`, `https://tekton.dev.kfirs.com`, Argo CD's webhook, `tooling` | Its own owner and Dashboard URL, Argo CD's webhook, its organization repository |
 | `deploy/` applied as written, at a commit of its choosing, the image tagged | Root `octomaton` of `kfirs/infra`: a remote base at a version's tag, the same tag on the image | Application `octomaton`, a pinned commit, the same tag expression |
-| Optionally `deploy/logs/` the same way, with ConfigMap `octomaton-logs`: the [step logs server's settings](https://github.com/arikkfir-org/octomaton#archived-step-logs-octomaton-logs) | The same root; view `_Default` of project `arikkfir`, cluster `hub`, `me-west1-a` | Application `octomaton-logs`; its view, cluster and region |
+| Optionally `deploy/logs/` the same way, with ConfigMap `octomaton-logs`: the [step logs server's settings](https://cobranch.app/kfirs/octomaton/blob/main/README.md#user-content-archived-step-logs-octomaton-logs) | The same root; view `_Default` of project `arikkfir`, cluster `hub`, `me-west1-a` | Application `octomaton-logs`; its view, cluster and region |
 | Additions through kustomize: labels, annotations, node placement | The root's patches: `kfirs.com/public-ingress`, node pool `system` | ServiceAccount annotations, node selectors |
 | A route from the webhook's URL to Service `octomaton` port 80, `POST /github/hooks` only | HTTPRoute on `traefik/public`, listener `octomaton-dev` | HTTPRoute on the shared Gateway |
 | Network admission: who reaches each Service | NetworkPolicies `octomaton` and `octomaton-logs` | Its own |
@@ -266,14 +266,14 @@ number, so the page says at any time what is in and what is not.
 
 | Slice | Status |
 | --- | --- |
-| 1 | delivered: [octomaton#39](https://github.com/arikkfir-org/octomaton/pull/39) |
-| 2 | delivered: [octomaton#40](https://github.com/arikkfir-org/octomaton/pull/40) |
+| 1 | delivered: [octomaton#39](https://cobranch.app/kfirs/octomaton/commit/31811e2e5c6c3bb3656942c2c2352d3713c1c6fa) |
+| 2 | delivered: [octomaton#40](https://cobranch.app/kfirs/octomaton/commit/f96de5e7e66ac52594b6792d84793b6fb4a52d98) |
 | 3 | delivered: [delivery#76](https://github.com/arikkfir-org/delivery/pull/76) |
-| 4 | delivered: [octomaton#42](https://github.com/arikkfir-org/octomaton/pull/42) |
-| 5 | delivered: [delivery#77](https://github.com/arikkfir-org/delivery/pull/77); [octomaton#43](https://github.com/arikkfir-org/octomaton/pull/43) takes `Prune=false` off `deploy/logs/`, the adoption being over |
+| 4 | delivered: [octomaton#42](https://cobranch.app/kfirs/octomaton/commit/663a6f5a639771ba1b42bdce3cbecda18c3eb0f0) |
+| 5 | delivered: [delivery#77](https://github.com/arikkfir-org/delivery/pull/77); [octomaton#43](https://cobranch.app/kfirs/octomaton/commit/93942e9ca5fb851b964aa75f72067b20ba0cdb90) takes `Prune=false` off `deploy/logs/`, the adoption being over |
 | 6 | delivered: [infra#83](https://github.com/arikkfir-org/infra/pull/83) |
 | 7 | delivered: [tooling#51](https://github.com/arikkfir-org/tooling/pull/51), with [delivery#78](https://github.com/arikkfir-org/delivery/pull/78) and [docs#67](https://github.com/arikkfir-org/docs/pull/67) |
-| 8 | delivered: [octomaton#44](https://github.com/arikkfir-org/octomaton/pull/44); [infra#84](https://github.com/arikkfir-org/infra/pull/84) drops `ci-octomaton-release`'s grant on `images`, and [delivery#79](https://github.com/arikkfir-org/delivery/pull/79) its tenant's docs |
+| 8 | delivered: [octomaton#44](https://cobranch.app/kfirs/octomaton/commit/d0ef26e2622230a7147babf9985ae906c110e252); [infra#84](https://github.com/arikkfir-org/infra/pull/84) drops `ci-octomaton-release`'s grant on `images`, and [delivery#79](https://github.com/arikkfir-org/delivery/pull/79) its tenant's docs |
 | 9 | pending |
 
 Rollback is per slice and in reverse: 5 first, then 4 reverts to a `deploy/` that names the objects again, which

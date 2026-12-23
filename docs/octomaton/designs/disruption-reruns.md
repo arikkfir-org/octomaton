@@ -4,7 +4,7 @@ A run whose tasks lost their pods because the cluster took them away (a machine 
 a preemption) runs again, up to a number of times its pipeline sets, while its check stays in progress. A run that
 failed by itself never does. Before this, such a run failed its check like any other: a merge queue entry left the
 queue, and a person pressed Re-run. Linear: [ENG-210](https://linear.app/arikkfir/issue/ENG-210); pull request:
-[#61](https://github.com/arikkfir-org/octomaton/pull/61).
+[#61](https://cobranch.app/kfirs/octomaton/commit/1471026e82e6cf9931319b8fdfe47f42fba30a31).
 
 ## Context
 
@@ -155,5 +155,5 @@ flowchart LR
 - Live: in a pipeline with `disruptions: {reruns: 1}`, drain or stop the node under a running task. The check stays
   `in_progress`, attempt 2 starts, and its summary names the lost task and node.
 
-The contract is the README's [pipeline settings](https://github.com/arikkfir-org/octomaton#pipeline-settings) and
-[check runs](https://github.com/arikkfir-org/octomaton#check-runs).
+The contract is the README's [pipeline settings](https://cobranch.app/kfirs/octomaton/blob/main/README.md#user-content-pipeline-settings) and
+[check runs](https://cobranch.app/kfirs/octomaton/blob/main/README.md#user-content-check-runs).

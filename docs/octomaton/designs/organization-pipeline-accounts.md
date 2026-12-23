@@ -12,7 +12,7 @@ never matches it. Linear: [ENG-211](https://linear.app/arikkfir/issue/ENG-211).
 may run that branch's own pipeline files. An organization pipeline's run never does: its settings are read at the
 organization repository's default branch, and its PipelineRun and the files it inlines at the default branch of the
 repository its `pipelineRun` names, on every event, the organization repository's own branches included
-([README](https://github.com/arikkfir-org/octomaton#security)). So a pipeline that publishes what a branch holds
+([README](https://cobranch.app/kfirs/octomaton/blob/main/README.md#user-content-security)). So a pipeline that publishes what a branch holds
 before it merges (a preview of the branch's docs, say) can't run on that branch's push today, though nothing the
 branch holds changes what runs: the branch brings only data.
 
@@ -72,4 +72,4 @@ sequenceDiagram
   that rewrites the pipeline, which runs its default branch's definition. An end-to-end test runs an organization
   pipeline on a pull request's branch as a `main`-only account and refuses the repository's own pipeline there.
 
-The contract is the README's [security](https://github.com/arikkfir-org/octomaton#security).
+The contract is the README's [security](https://cobranch.app/kfirs/octomaton/blob/main/README.md#user-content-security).

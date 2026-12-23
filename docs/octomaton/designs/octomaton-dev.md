@@ -3,7 +3,7 @@
 **Goal**: give Octomaton an identity of its own. `octomaton.dev` carries the Go module path and names Octomaton's
 labels and configuration API group, independently of any host's domain; the hub also serves the hub's GitHub App's
 webhook on it. What Octomaton needs of any App: the README's
-[GitHub App](https://github.com/arikkfir-org/octomaton#github-app). The hub's App and the traffic through its gateway: the
+[GitHub App](https://cobranch.app/kfirs/octomaton/blob/main/README.md#user-content-github-app). The hub's App and the traffic through its gateway: the
 hub's [installation](https://cobranch.app/kfirs/infra/blob/main/docs/designs/octomaton.md). The Go import page it serves:
 [Go import pages](https://cobranch.app/kfirs/infra/blob/main/docs/designs/go-import-pages.md). Migration from
 Octomatron: `kfirs/infra`'s [rename runbook](https://cobranch.app/kfirs/infra/blob/main/docs/runbooks/octomaton-rename.md).

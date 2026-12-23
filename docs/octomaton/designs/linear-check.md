@@ -28,7 +28,7 @@ flowchart TD
 | A pull request's `edited`, `labeled`, `unlabeled` | Found the commit's run | On an open pull request, a run of its own, keyed by its delivery: the next attempt at the commit, which supersedes the one before under the pipeline's concurrency. On a closed one, nothing |
 | Other pull request actions, pushes, merge groups | Find the commit's run | Unchanged; since then, endings and resumptions are runs of their own too ([pull request endings](pull-request-endings.md)) |
 
-Code: `Pipeline.validate` in `internal/services/pipelines/config.go` learns whether it checks an organization pipeline; `sameRun` in `internal/services/runs/start.go` keys a pull request change by its delivery (`Trigger.ChangesPullRequest`), as it does a review request; and the GitHub adapter drops a change to a pull request that isn't open. The contract is the README's [`.octomaton.yaml`](https://github.com/arikkfir-org/octomaton#repository-configuration-octomatonyaml).
+Code: `Pipeline.validate` in `internal/services/pipelines/config.go` learns whether it checks an organization pipeline; `sameRun` in `internal/services/runs/start.go` keys a pull request change by its delivery (`Trigger.ChangesPullRequest`), as it does a review request; and the GitHub adapter drops a change to a pull request that isn't open. The contract is the README's [`.octomaton.yaml`](https://cobranch.app/kfirs/octomaton/blob/main/README.md#user-content-repository-configuration-octomatonyaml).
 
 ## Decisions
 

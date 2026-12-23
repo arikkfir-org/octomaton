@@ -9,7 +9,7 @@ pull request has none, and saves the pull request's own, under `pull-requests/<n
 `main`'s and saves nothing. Only `main` writes `main`'s cache, so no branch can change what `main` builds the images
 from, and a pull request's next run starts from what its last one compiled. Tracked in
 [ENG-184](https://linear.app/arikkfir/issue/ENG-184), delivered by
-[octomaton#54](https://github.com/arikkfir-org/octomaton/pull/54). Fin's CI cache works the same way, except that its pull requests
+[octomaton#54](https://cobranch.app/kfirs/octomaton/commit/3a47b739db1e76042377ee6a34e8d96fba4913d1). Fin's CI cache works the same way, except that its pull requests
 save nothing ([Fin's CI cache](../../fin/designs/ci-caches.md)).
 
 ```mermaid

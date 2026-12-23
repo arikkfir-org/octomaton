@@ -5,7 +5,7 @@ while it runs, not only when it ends. The task prints a line to its log, and the
 pods' logs for failed steps, writes the text to that task's check. Nothing new is granted: no credential, endpoint or
 cluster permission. Linear: [ENG-206](https://linear.app/arikkfir/issue/ENG-206), and
 [ENG-205](https://linear.app/arikkfir/issue/ENG-205) for the token it makes unnecessary; pull request:
-[#60](https://github.com/arikkfir-org/octomaton/pull/60).
+[#60](https://cobranch.app/kfirs/octomaton/commit/87b08a077a39fa56d0985ba2dc7db377202cb4ac).
 
 ## Context
 
@@ -105,5 +105,5 @@ flowchart TD
 - **What a step prints is public.** The text reaches the check after the same redaction as results, which catches
   only the run's Secrets and well-known credential formats.
 
-The contract is the README's [pipeline settings](https://github.com/arikkfir-org/octomaton#pipeline-settings) and
-[check runs](https://github.com/arikkfir-org/octomaton#check-runs).
+The contract is the README's [pipeline settings](https://cobranch.app/kfirs/octomaton/blob/main/README.md#user-content-pipeline-settings) and
+[check runs](https://cobranch.app/kfirs/octomaton/blob/main/README.md#user-content-check-runs).

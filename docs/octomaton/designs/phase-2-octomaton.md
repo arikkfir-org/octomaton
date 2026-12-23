@@ -145,7 +145,7 @@ A run's PipelineRun file comes from the commit under test, so a pull request's r
 | `ci-octomaton` | push to repository `images` | overwrite the tag Octomaton runs from, so a restart runs that code with the GitHub App's private key |
 | `ci-docs` | write bucket `arikkfir-docs` | rewrite the docs site |
 
-ENG-50 moved those roles to the ServiceAccounts above; `ci-docs`'s went with ENG-49, when the docs site moved its publishing to `docs-publisher`.
+ENG-50 moved those roles to the ServiceAccounts above, and `ci-octomaton`'s to `ci-octomaton-release`, which [ENG-560](https://linear.app/arikkfir/issue/ENG-560) removed; `ci-docs`'s went with ENG-49, when the docs site moved its publishing to `docs-publisher`.
 
 ## Process
 

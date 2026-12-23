@@ -52,7 +52,7 @@ sequenceDiagram
 
 | Decision | Why | Rejected |
 | --- | --- | --- |
-| The tag push publishes the version, not the release event | Cobranch delivers a pushed tag, as Octomaton's `push` with `tags` did. The tag is pushed to `kfirs/octomaton` and reaches GitHub through the mirror, so the release creates no tag and builds nothing | A `release` trigger: a new event, a new permission on the App, and a draft that has to be filtered out |
+| The tag push publishes the version, not the release event | Cobranch delivers a pushed tag, as Octomaton's `push` with `tags` did. The tag is pushed to `kfirs/octomaton` and reaches GitHub through the mirror, and nothing is built | A `release` trigger, until 2026-12-23: a new event, a new permission on the App, and a draft that has to be filtered out |
 | The tag is the whole release, with no release page | Hosts pull the images, which the tag publishes; Cobranch has no release page yet, and a GitHub one kept releases on GitHub. What changed is `main`'s merges between two tags | A GitHub release on the mirrored tag, as until 2026-12-23 |
 | A version retags the commit's images instead of rebuilding | The version is the exact image that commit of `main` published and the hub ran, with no second build to diverge; it costs seconds, not a Go build. The binaries report the short SHA, which GitHub and the registry map to the version | Rebuilding at the tag with `VERSION=v1.2.3`, so the binaries report the version |
 | The version tag is the image tag, `v1.2.3` | One string names the release in Git and in the registry; `v` tells a version from a short SHA at a glance | `1.2.3` as the image tag: a second spelling of the same release |

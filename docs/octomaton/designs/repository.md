@@ -32,7 +32,7 @@ flowchart LR
   CB -->|delivery from main| D[bucket root pages:<br/>the docs site]
   V --> AR
   AR --> H[Hosts: the hub's kfirs/infra,<br/>and every other host]
-  GH -->|deploy/ at a version| H
+  CB -->|deploy/ at a version| H
 ```
 
 | What | Where | How |
@@ -61,8 +61,8 @@ flowchart LR
 
 ## Failure modes
 
-- **The mirror falls behind.** A host that reads `deploy/` from GitHub then gets it later; the images come from
-  Cobranch's delivery and are not held up. Cobranch shows the mirror's state, and a sync can be started again from the
+- **The mirror falls behind.** A host that still reads `deploy/` from GitHub then gets it later; hosts that read it from
+  cobranch.app, and the images, which come from Cobranch's delivery, are not held up. Cobranch shows the mirror's state, and a sync can be started again from the
   repository's settings.
 - **The delivery of `main` fails.** That commit has no images, and a host following `main` waits for them. Fix it and
   redeliver environment `production`.

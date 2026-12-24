@@ -8,7 +8,7 @@ When a newer run supersedes an older one and the cluster refuses to cancel the o
 
 ## 🧭 How it's meant to work
 
-An edit, a label or new commits start a new run of each pipeline that lists the event ([the Linear check](../designs/linear-check.md)). Under `supersede`, the default for pull requests, the newer run cancels the older one and runs; its check is the newest of its name, so it's the one that counts.
+An edit, a label or new commits start a new run of each pipeline that lists the event ([the Linear check](../designs/linear-check.mdx)). Under `supersede`, the default for pull requests, the newer run cancels the older one and runs; its check is the newest of its name, so it's the one that counts.
 
 ```mermaid
 sequenceDiagram

@@ -103,7 +103,7 @@ pipelines:
     displayName: Continuous Integration  # optional: the check's name on GitHub (default: name); unique
     pipelineRun: .tekton/ci.yaml       # repository-relative file holding exactly one tekton.dev/v1 PipelineRun
     # pipelineRun:                     # or a file in another repository of the same owner, read at its default branch
-    #   repository: tooling
+    #   repository: ci-pipelines
     #   path: reviewer/pipelinerun.yaml
     on:
       pull_request:
@@ -127,7 +127,7 @@ pipelines:
           teams: [maintainers]         # teams of the owner organization, by slug
         branches: [main]               # optional pull request base-branch globs
       review_request:                  # a review is requested from one of these users on a pull request
-        reviewers: [arikkfir-reviewer] # GitHub logins, case-insensitive; required
+        reviewers: [review-bot]        # GitHub logins, case-insensitive; required
         branches: [main]               # optional pull request base-branch globs
       schedule:                        # cron, 5 fields, UTC; runs at the default branch head
         - cron: "0 3 * * *"
@@ -184,8 +184,8 @@ the default branch (a tag's run and a comment command's still run against the ta
 commit, so neither a tag nor a pull request can change what runs: a tag names any commit, reviewed or not). A `pipelineRun` in another repository is always read at that repository's default branch. The files a
 PipelineRun references by name ([below](#pipeline-task-and-stepaction-files)) are read where it was.
 
-**Organization pipelines:** the organization repository, which `OCTOMATON_ORGANIZATION_REPOSITORY` names (`tooling` in
-the hub), may declare `organization.pipelines` in each owner, with the same fields as `pipelines`. Octomaton adds them
+**Organization pipelines:** the organization repository, which `OCTOMATON_ORGANIZATION_REPOSITORY` names,
+may declare `organization.pipelines` in each owner, with the same fields as `pipelines`. Octomaton adds them
 to the pipelines of every repository of that owner, the organization repository included, and always reads them at the
 organization repository's default branch, even for its own pull requests. A plain `pipelineRun` path in them names a
 file of the organization repository. Their runs belong to the repository: its namespace, checks, template context and
@@ -453,6 +453,9 @@ event with placeholder values, so a template that only works for one event is re
   results and task messages are withheld, and the check still concludes. A credential a step fetches itself in another
   format, or prints transformed (split, encrypted, partly), is not caught: never print secrets.
 - A pipeline or task result named `check-title` or `check-summary` replaces the check's title or Markdown summary.
+  Keep them short: by default results travel in termination messages, and Kubernetes splits 12 KiB of those equally
+  among a pod's containers, Tekton's own and the sidecars included. That leaves about 1.2 KiB for each container of
+  ten. A longer message is cut, which loses its results: 4 of 50 runs of one review pipeline lost theirs.
 - **Live task checks** (`liveTaskChecks: true`): a running task tells its own check how it is going by printing, to
   stdout or stderr, a line `octomaton:check-title <base64>` or `octomaton:check-summary <base64>`, the text (Markdown
   for the summary) in standard base64 so that it fits on one line. The line starts with `octomaton:`, ends with a
@@ -482,7 +485,9 @@ event with placeholder values, so a template that only works for one event is re
   check instead of leaving the queue. The rerun reads the pipeline's configuration again; when the run isn't rerun (its
   reruns are used up, its merge group is gone, the pipeline isn't defined anymore) the check fails, saying why. A run
   that lost a pod while no leader was watching, and whose pod is gone by the time one looks, fails as before
-  ([design](docs/octomaton/designs/disruption-reruns.md)).
+  ([design](docs/octomaton/designs/disruption-reruns.md)). A task with a sidecar uses these reruns, never Tekton's
+  `retries`: Tekton leaves a retried attempt's sidecar running, and its pod keeps the volume the retry may wait for
+  ([root cause](docs/octomaton/root-causes/2026-11-02-failed-reviews-never-end.mdx)).
 - Problems that prevent a run (an invalid `.octomaton.yaml`, a missing namespace or file, a template error, a
   refused Secret) are reported as failed checks: `octomaton` for configuration errors, the pipeline's check otherwise.
 - Every check stores its trigger context in a hidden marker in its summary, so **Re-run** works even after the

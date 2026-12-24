@@ -37,7 +37,7 @@ flowchart TD
 | Event | Run | Default concurrency | `drafts: false` |
 | --- | --- | --- | --- |
 | `opened`, `synchronize` | The commit's: a redelivery or a second event for the same commit and head finds it | `pr-<number>`, `supersede` | Skips drafts |
-| `edited`, `labeled`, `unlabeled` | Its own, keyed by its delivery; on an open pull request only ([the Linear check](linear-check.md)) | `pr-<number>`, `supersede` | Skips drafts |
+| `edited`, `labeled`, `unlabeled` | Its own, keyed by its delivery; on an open pull request only ([the Linear check](linear-check.mdx)) | `pr-<number>`, `supersede` | Skips drafts |
 | `reopened` | Its own, keyed by its delivery: the pull request was closed, which every pipeline missed | `pr-<number>`, `supersede` | Skips drafts |
 | `ready_for_review` | Its own for a pipeline with `drafts: false`, which skipped the draft; the commit's otherwise | `pr-<number>`, `supersede` | — |
 | `closed`, `converted_to_draft` | Its own, keyed by its delivery, at the head commit as it was when the event fired | None | Never skips them |

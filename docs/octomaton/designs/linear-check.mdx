@@ -1,6 +1,9 @@
-# The Linear check: Octomaton's part
+---
+title: "Checks that read the pull request itself"
+description: Organization pipelines may mount Secrets on any trigger, and a pull request's edits and labels run pipelines again at the same commit.
+---
 
-Check `Linear`, tooling's organization pipeline `linear`, decides from the pull request itself (its labels, and whether Linear links an issue to it), not from its code. Octomaton gives it two things it lacked. An organization pipeline may mount Secrets and ask for a token for every repository whatever triggers it, since Octomaton never reads one at a pull request's head. And a pull request's `edited`, `labeled` and `unlabeled` run the pipelines that list them again at the same commit. Linear: [ENG-128](https://linear.app/arikkfir/issue/ENG-128).
+Some checks decide from the pull request itself, not from its code. The example here is check `Linear`, which asks Linear whether an issue is linked to the pull request, and lets a label excuse it. Octomaton gives such a check two things. An organization pipeline may mount Secrets and ask for a token for every repository whatever triggers it, since Octomaton never reads one at a pull request's head. And a pull request's `edited`, `labeled` and `unlabeled` run the pipelines that list them again at the same commit. Linear: [ENG-128](https://linear.app/arikkfir/issue/ENG-128).
 
 ## Context
 
@@ -41,10 +44,10 @@ Code: `Pipeline.validate` in `internal/services/pipelines/config.go` learns whet
 
 ## Security
 
-- An organization pipeline comes from the organization repository's default branch, through its review. One that mounts a Secret on pull requests runs on every pull request of the owner, Dependabot's included, so it must never run the pull request's code: tooling's `linear` reads the pull request's labels from GitHub and its link from Linear, and nothing else.
+- An organization pipeline comes from the organization repository's default branch, through its review. One that mounts a Secret on pull requests runs on every pull request of the owner, Dependabot's included, so it must never run the pull request's code: check `Linear` reads the pull request's labels from GitHub and its link from Linear, and nothing else.
 - A pull request change starts runs as a push does, only for pipelines that list its action in `types`. Forks stay ignored.
 
 ## Rollout
 
-- This change ships before tooling adds pipeline `linear`. Until it is live, Octomaton refuses that pipeline, and a refused organization pipeline stops every pipeline of every repository.
-- No configuration changes: a pipeline that doesn't list `edited`, `labeled` or `unlabeled`, which is every pipeline before `linear`, runs as before.
+- An organization pipeline that mounts Secrets on pull requests is added only once this version is live. An older Octomaton refuses it, and a refused organization pipeline stops every pipeline of every repository.
+- No configuration changes: a pipeline that doesn't list `edited`, `labeled` or `unlabeled` runs as before.

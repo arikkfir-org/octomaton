@@ -1,4 +1,7 @@
-# A PipelineRun's pipeline, tasks and steps in files beside it
+---
+title: "A PipelineRun's pipeline, tasks and steps in files beside it"
+description: How Octomaton resolves Tekton's references by name to files beside the PipelineRun, and how to write those files.
+---
 
 **Decision**: Octomaton resolves Tekton's own references by name (`spec.pipelineRef`, a task's `taskRef`, a step's `ref`) to files in the PipelineRun file's directory (`<name>.pipeline.yaml`, `<name>.task.yaml`, `<name>.step.yaml`), read at the commit the PipelineRun file was read at, and inlines them before it checks the run. Every file stays valid against Tekton's schemas, and Tekton gets the same self-contained PipelineRun it gets today, so every check (Secrets, ServiceAccounts, remote references) runs on the expanded run unchanged. Linear: [ENG-176](https://linear.app/arikkfir/issue/ENG-176). Contract: [README](https://cobranch.app/kfirs/octomaton/blob/main/README.md#user-content-pipeline-task-and-stepaction-files). Pull request: [octomaton#45](https://cobranch.app/kfirs/octomaton/commit/d791e8139a4f1e4078e11a0b218f0aba697edbd6).
 
@@ -37,6 +40,26 @@ sequenceDiagram
 | Bound | At most 20 files per PipelineRun, each read once (a Task used by three tasks is one read) |
 | Errors | A reference's or a file's problem is a refusal (the run's check fails and says why), a file that does not exist too (`… whose file check.task.yaml beside the PipelineRun file does not exist at abc1234.`); a file GitHub would not serve is a refusal with a cause, so the delivery is forgotten and a redelivery tries again, as for the PipelineRun file ([GitHub outages](github-retries.md)) |
 | Unchanged runs | A definition that references nothing is returned byte for byte, so every existing PipelineRun is handled exactly as before |
+
+## Writing the files
+
+A PipelineRun with its pipeline, tasks and scripts inline grows into one long file of YAML wrapping shell, whose scripts can't be linted or run on their own, and a step two pipelines share is copied into both. Keep each file short instead:
+
+```mermaid
+flowchart LR
+  PR["ci.yaml<br/>(PipelineRun)"] -->|"a task's taskRef"| T["check.task.yaml<br/>(Task)"]
+  T -->|"a step's ref"| S["clone.step.yaml<br/>(StepAction)"]
+  T -->|"a step's command"| X["scripts/*.sh<br/>(the pipeline's own repository)"]
+```
+
+| File | Holds |
+| --- | --- |
+| PipelineRun | Only its run's settings (ServiceAccount, timeouts, `taskRunSpecs`, workspaces, params) and what it runs, by reference: its Pipeline (`pipelineRef`), or an inline `pipelineSpec` whose tasks reference their Tasks (`taskRef`) |
+| Task | Its steps, its volumes and a `stepTemplate`. A step that another Task also runs is a StepAction |
+| Step | Names its command and arguments, or runs a script file. An inline `script` is a few lines of glue at most, such as the clone that fetches the script files |
+| Script | A file of its own, so that a linter checks it and anyone can run it alone |
+
+**Where the scripts come from.** A repository's own pipeline runs them from its checkout. An organization pipeline runs them from a clone of its own repository's default branch, never from the repository it checks: there the pull request controls every file, and its code would run beside the pipeline's tokens and Secrets.
 
 ## Decisions
 

@@ -186,8 +186,8 @@ it: they describe one installation.
 | [deployment](deployment.md) | The design of `deploy/` as a base any host applies: what it holds and why, the untagged images and the tag override, the Namespace in the base, the ConfigMaps and Secret the host writes. Its hub tables (objects' hub values, configuration values, endpoints at `kfirs.com`, roles, rollout history) move to `delivery`'s `docs/delivery/designs/octomaton.md`, the hub's installation |
 | [octomaton.dev](octomaton-dev.md) | Keeps the product's identity: `octomaton.dev` as the Go module path, the labels' and configuration's API group. The hub's App, its webhook, the traffic through the hub's gateway and the Go import page move to `delivery`'s page; the [rename runbook](https://cobranch.app/kfirs/infra/blob/main/docs/runbooks/octomaton-rename.md), the hub's one-off migration, goes with them |
 | [archived step logs](archived-step-logs.md) | Keeps the design of the server. The hub's view, grants, NetworkPolicy and Dashboard setting move to `delivery`'s page |
-| [pull request reviewers](pr-reviewer.md) | Keeps Octomaton's settings for a review bot, naming no reviewer or repository; the image and the hub's reviewer go to `tooling`'s [reviewer design](../../tooling/designs/pr-reviewer.md) |
-| [architecture](architecture.md), [principles](phase-2-octomaton.md), [retries](github-retries.md), [redaction](check-run-redaction.md), [Linear check](linear-check.md) | Unchanged: they describe the product |
+| [pull request reviewers](pr-reviewer.md) | Keeps Octomaton's settings for a review bot, naming no reviewer or repository; the image and the hub's reviewer go to `tooling`'s reviewer design |
+| [architecture](architecture.md), [principles](phase-2-octomaton.md), [retries](github-retries.md), [redaction](check-run-redaction.md), [Linear check](linear-check.mdx) | Unchanged: they describe the product |
 
 `delivery`'s new page was where the hub's values lived, and other hub pages (`infra`'s IAM, `tooling`'s reviewer)
 linked it instead of Octomaton's. The page moved to `kfirs/infra` with the hub's installation ([design](https://cobranch.app/kfirs/infra/blob/main/docs/designs/octomaton.md)).
@@ -272,7 +272,7 @@ number, so the page says at any time what is in and what is not.
 | 4 | delivered: [octomaton#42](https://cobranch.app/kfirs/octomaton/commit/663a6f5a639771ba1b42bdce3cbecda18c3eb0f0) |
 | 5 | delivered: [delivery#77](https://github.com/arikkfir-org/delivery/pull/77); [octomaton#43](https://cobranch.app/kfirs/octomaton/commit/93942e9ca5fb851b964aa75f72067b20ba0cdb90) takes `Prune=false` off `deploy/logs/`, the adoption being over |
 | 6 | delivered: [infra#83](https://github.com/arikkfir-org/infra/pull/83) |
-| 7 | delivered: [tooling#51](https://github.com/arikkfir-org/tooling/pull/51), with [delivery#78](https://github.com/arikkfir-org/delivery/pull/78) and [docs#67](https://github.com/arikkfir-org/docs/pull/67) |
+| 7 | delivered: tooling#51, with [delivery#78](https://github.com/arikkfir-org/delivery/pull/78) and [docs#67](https://github.com/arikkfir-org/docs/pull/67) |
 | 8 | delivered: [octomaton#44](https://cobranch.app/kfirs/octomaton/commit/d0ef26e2622230a7147babf9985ae906c110e252); [infra#84](https://github.com/arikkfir-org/infra/pull/84) drops `ci-octomaton-release`'s grant on `images`, and [delivery#79](https://github.com/arikkfir-org/delivery/pull/79) its tenant's docs |
 | 9 | pending |
 

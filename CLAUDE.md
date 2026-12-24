@@ -9,8 +9,8 @@
 - Vendor- and user-neutral: nothing of Octomaton's (code, comments, tests, docs, commit messages, pull requests) names
   a customer, a vendor or a person, nor their repositories, hosts, Apps or tickets. Describe a need by its use, another
   installation as a second host, a person by their role, and use placeholder logins (`octocat`, `alice`) in examples
-  and tests. The hub's installation (`kfirs/infra`, `tooling`, its registry and its review bot) stays named, as
-  the rules below name it.
+  and tests. The hub's installation (`kfirs/infra` and its registry) stays named, as the rules below name it, and so
+  does what a design's history already names, such as `tooling`.
 - The only repository files Octomaton reads are the root `.octomaton.yaml` (the repository's own, and its owner's
   organization repository's), the PipelineRun files they reference, and the Pipeline, Task and StepAction files a
   PipelineRun references by name beside it (`<name>.pipeline.yaml`, `<name>.task.yaml`, `<name>.step.yaml`), which
@@ -42,12 +42,9 @@
   person and create it once they agree; one issue per slice, however many pull requests it takes; slices preferably
   self-contained and deployable on their own; keep the project's status current, with an update at each milestone or
   significant change.
-- Tekton files stay short and composed (https://docs.dev.kfirs.com/CONTRIBUTING.md, "Continuous integration"): a
-  PipelineRun references its Pipeline (`pipelineRef`), or its inline `pipelineSpec` its Tasks (`taskRef`), by name,
-  each in a file beside it (`<name>.pipeline.yaml`, `<name>.task.yaml`), steps that Tasks share are StepActions
-  (`<name>.step.yaml`), and a step names its command or runs a script file rather than an inline
-  script of more than a few lines. A change to a long,
-  inlined file splits what it touches.
+- Tekton files, the examples in the docs included, stay short and composed, as
+  `docs/octomaton/designs/tekton-files.mdx` says ("Writing the files"). A change to a long, inlined file splits what
+  it touches.
 
 ## Docs
 
@@ -56,7 +53,7 @@
   them to the docs site.
 - Pages at `https://docs.dev.kfirs.com/<path>` (every repository's `docs/`) are behind the hub's sign-in. Read one with
   `curl -fsS https://storage.googleapis.com/arikkfir-docs/.layers/<repository>/<path>`, where `<repository>` is the
-  path's first segment when it names a repository (`tooling/designs/pr-reviewer.md` is `tooling`'s) and `docs`
+  path's first segment when it names a repository (`octomaton/designs/deployment.md` is `octomaton`'s) and `docs`
   otherwise (`CONTRIBUTING.md`). Don't clone a repository to read its docs.
 
 ## Code

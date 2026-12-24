@@ -9,7 +9,8 @@
 - Vendor- and user-neutral: nothing of Octomaton's (code, comments, tests, docs, commit messages, pull requests) names
   a customer, a vendor or a person, nor their repositories, hosts, Apps or tickets. Describe a need by its use, another
   installation as a second host, a person by their role, and use placeholder logins (`octocat`, `alice`) in examples
-  and tests. The hub's installation (`kfirs/infra` and its registry) stays named, as the rules below name it.
+  and tests. The hub's installation (`kfirs/infra` and its registry) stays named, as the rules below name it, and so
+  does what a design's history already names, such as `tooling`.
 - The only repository files Octomaton reads are the root `.octomaton.yaml` (the repository's own, and its owner's
   organization repository's), the PipelineRun files they reference, and the Pipeline, Task and StepAction files a
   PipelineRun references by name beside it (`<name>.pipeline.yaml`, `<name>.task.yaml`, `<name>.step.yaml`), which

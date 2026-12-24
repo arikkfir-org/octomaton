@@ -103,7 +103,7 @@ pipelines:
     displayName: Continuous Integration  # optional: the check's name on GitHub (default: name); unique
     pipelineRun: .tekton/ci.yaml       # repository-relative file holding exactly one tekton.dev/v1 PipelineRun
     # pipelineRun:                     # or a file in another repository of the same owner, read at its default branch
-    #   repository: ci-pipelines
+    #   repository: shared-pipelines
     #   path: reviewer/pipelinerun.yaml
     on:
       pull_request:

@@ -13,7 +13,7 @@ A review bot is a pipeline that every repository runs when a review is requested
 | Secrets, such as a model's key and the bot's token, that no other pipeline can mount | `secrets`, only for pipelines whose definitions are read at a default branch; remote Tekton references refused |
 | A token that reads every repository, internal ones included | `githubToken.repositories: all`, under the same rule as `secrets` |
 
-Each answer is a setting of `.octomaton.yaml` or of the server, and the PipelineRun stays plain Tekton, so Octomaton's [principles](phase-2-octomaton.md) hold: nothing in the code names a repository, a reviewer or a bot. The examples below use a bot user `review-bot`, an organization pipeline `review` (check `AI Review`) and Secrets `model-api-key` and `review-bot-token`, like the README's examples.
+Each answer is a setting of `.octomaton.yaml` or of the server, and the PipelineRun stays plain Tekton, so Octomaton's [principles](phase-2-octomaton.mdx) hold: nothing in the code names a repository, a reviewer or a bot. The examples below use a bot user `review-bot`, an organization pipeline `review` (check `AI Review`) and Secrets `model-api-key` and `review-bot-token`, like the README's examples.
 
 ## Design
 

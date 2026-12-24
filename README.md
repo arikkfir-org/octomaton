@@ -85,10 +85,11 @@ Step by step, with the commands: [installing Octomaton](docs/octomaton/installat
 
 Both Deployments restart when their ConfigMap or Secret changes (Reloader's `reloader.stakater.com/auto`), where the
 host runs Reloader. A missing ConfigMap or Secret holds the pod in `CreateContainerConfigError` until the host provides
-it; an empty `OCTOMATON_GITHUB_ALLOWED_OWNERS` exits the server at startup. The hub's installation, as one worked
-example: root `octomaton` of repository `kfirs/infra` on cobranch.app ([its design](https://cobranch.app/kfirs/infra/blob/main/docs/designs/octomaton.md)); the design behind the
+it; an empty `OCTOMATON_GITHUB_ALLOWED_OWNERS` exits the server at startup. One worked
+example: root `octomaton` of repository `kfirs/infra` on cobranch.app, the hub's installation until 2026-12-24
+([its design](https://cobranch.app/kfirs/infra/blob/37b336e902c1019805f4f4f9575865e8c955e663/docs/designs/octomaton.md)); the design behind the
 split:
-[host-agnostic Octomaton](docs/octomaton/designs/host-agnostic.md).
+[host-agnostic Octomaton](docs/octomaton/designs/host-agnostic.mdx).
 
 ## Repository configuration (`.octomaton.yaml`)
 
@@ -631,7 +632,7 @@ is exported.
 The Tekton Dashboard reads a step's log from its pod, which goes with its node: the cluster autoscaler deletes an empty
 CI node about a minute after its last pod ends. GKE has shipped every container's output to Cloud Logging, so when the
 Dashboard can't read a pod's log, its backend asks `octomaton-logs`, a second server built from this repository, which
-reads the container's log from there ([design](docs/octomaton/designs/archived-step-logs.md)).
+reads the container's log from there ([design](docs/octomaton/designs/archived-step-logs.mdx)).
 
 `GET /logs/<namespace>/<pod>/<container>?startTime=…&completionTime=…` (the TaskRun's times, RFC 3339, both optional)
 answers `200`, `text/plain`: the container's lines, oldest first, from a minute before `startTime` (30 days back
@@ -676,7 +677,7 @@ Octomaton serves only the installations of the owners `OCTOMATON_GITHUB_ALLOWED_
 
 [`deploy/`](deploy/) and [`deploy/logs/`](deploy/logs/) are what a host applies ([hosting Octomaton](#hosting-octomaton));
 `make manifests` (and CI) renders both as written and validates them
-([design](docs/octomaton/designs/deployment.md)). Deployment/ServiceAccount/Service `octomaton` (Service port 80 →
+([design](docs/octomaton/designs/deployment.mdx)). Deployment/ServiceAccount/Service `octomaton` (Service port 80 →
 container 8080) read ConfigMap `octomaton` (the non-secret variables, through `envFrom`) and Secret `octomaton-github`
 (keys `app-id`, `private-key` and `webhook-secret`, as `OCTOMATON_GITHUB_APP_ID`, `OCTOMATON_GITHUB_PRIVATE_KEY` and
 `OCTOMATON_GITHUB_WEBHOOK_SECRET`). Every replica serves webhooks; the replica holding the Lease `octomaton` in its
@@ -782,14 +783,14 @@ services. The layering itself is tested by `internal/architecture`, which fails 
 ## Releases
 
 Octomaton is released two ways, both from `main`
-([design](docs/octomaton/designs/releases.md)). Its source lives on cobranch.app, in
+([design](docs/octomaton/designs/releases.mdx)). Its source lives on cobranch.app, in
 [`kfirs/octomaton`](https://cobranch.app/kfirs/octomaton), and GitHub's `arikkfir-org/octomaton` is a read-only mirror
 of it ([design](docs/octomaton/designs/repository.mdx)). Cobranch's jobs in `cobranch.yaml`
 check every branch push before the merge (`deploy/` rendered and validated, vet, race tests, build, the images'
 build, the pages' links), and its deliveries publish `docs/` to the hub's docs site from `main`, and the images.
 Cobranch's delivery of `main` publishes the images that job `images` built: `octomaton` and `octomaton-logs`, to `me-west1-docker.pkg.dev/arikkfir/octomaton/`, a
 public repository of Octomaton's own
-([Artifact Registry](https://cobranch.app/kfirs/infra/blob/main/docs/terraform/gcp.md#user-content-artifact-registry)), so any installation pulls
+([Artifact Registry](https://cobranch.app/kfirs/infra/blob/main/docs/terraform/gcp.mdx#user-content-artifact-registry)), so any installation pulls
 a release without a grant. Which release an installation runs is the host's choice
 ([installing Octomaton](docs/octomaton/installation.mdx)).
 

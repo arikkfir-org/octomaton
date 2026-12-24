@@ -9,7 +9,7 @@
 - Vendor- and user-neutral: nothing of Octomaton's (code, comments, tests, docs, commit messages, pull requests) names
   a customer, a vendor or a person, nor their repositories, hosts, Apps or tickets. Describe a need by its use, another
   installation as a second host, a person by their role, and use placeholder logins (`octocat`, `alice`) in examples
-  and tests. The hub's installation (`kfirs/infra` and its registry) stays named, as the rules below name it, and so
+  and tests. The hub's former installation (`kfirs/infra`) and its registry stay named, as the rules below name them, and so
   does what a design's history already names, such as `tooling`.
 - The only repository files Octomaton reads are the root `.octomaton.yaml` (the repository's own, and its owner's
   organization repository's), the PipelineRun files they reference, and the Pipeline, Task and StepAction files a
@@ -23,8 +23,8 @@
   templating inside them, no syntax of Octomaton's own. Context goes in only through `params` (Go templates over the
   documented context) and the optional `githubToken` workspace.
 - README.md is the contract for Octomaton's server configuration, `.octomaton.yaml` schema, template context,
-  endpoints, App permissions and RBAC. `docs/octomaton/designs/deployment.md` documents `deploy/` as the base any host
-  applies, and `host-agnostic.md` the contract a host meets; a host's installation is documented by the host. Change them with the code, in the same pull
+  endpoints, App permissions and RBAC. `docs/octomaton/designs/deployment.mdx` documents `deploy/` as the base any host
+  applies, and `host-agnostic.mdx` the contract a host meets; a host's installation is documented by the host. Change them with the code, in the same pull
   request. A name, address, identity or permission is documented by the repository that creates it: what
   `kfirs/infra` creates (tenant namespaces, grants, secrets, hosts) comes from its pages, which Octomaton's pages link
   rather than repeat. A change to one starts in the repository that creates it, and those that use it follow in the
@@ -53,7 +53,7 @@
   them to the docs site.
 - Pages at `https://docs.dev.kfirs.com/<path>` (every repository's `docs/`) are behind the hub's sign-in. Read one with
   `curl -fsS https://storage.googleapis.com/arikkfir-docs/.layers/<repository>/<path>`, where `<repository>` is the
-  path's first segment when it names a repository (`octomaton/designs/deployment.md` is `octomaton`'s) and `docs`
+  path's first segment when it names a repository (`octomaton/designs/deployment.mdx` is `octomaton`'s) and `docs`
   otherwise (`CONTRIBUTING.md`). Don't clone a repository to read its docs.
 
 ## Code
@@ -103,23 +103,24 @@
   Octomaton"). A host adds to `deploy/`'s objects with kustomize patches (labels, annotations, node placement) and
   never needs to rewrite one: a change that makes a host patch something, or that renames an object a host patches or
   reads by name, is a breaking change for every host and says so in its pull request. The code never reads `deploy/`.
-- The hub's installation is root `octomaton` of repository `kfirs/infra` on cobranch.app
-  ([design](https://cobranch.app/kfirs/infra/blob/main/docs/designs/octomaton.md)). It applies `deploy/` and `deploy/logs/` at a version's tag as
-  remote bases, tags the images with that version, and patches the namespace's label and the node pool. So a version
-  reaches the hub through a `kfirs/infra` branch that bumps it, and a merge to `main` deploys nothing by itself. Nothing
-  renders the root before its delivery. If a release renames an object that the root patches, kustomize skips the
-  patch and reports nothing. Secrets only through the host; a NetworkPolicy is the host's too.
+- The hub runs no Octomaton since 2026-12-24 ([why, and how to bring it back](https://cobranch.app/kfirs/infra/blob/main/docs/designs/octomaton-off-the-hub.mdx)).
+  Its last installation stays the worked example: root `octomaton` of `kfirs/infra`
+  ([design](https://cobranch.app/kfirs/infra/blob/37b336e902c1019805f4f4f9575865e8c955e663/docs/designs/octomaton.md)).
+  It applied `deploy/` and `deploy/logs/` at a version's tag as remote bases, tagged the images with that version, and
+  patched the namespace's label and the node pool. A merge to `main` deploys nothing by itself. If a release renames an
+  object that a host patches, kustomize skips the patch and reports nothing. Secrets only through the host; a
+  NetworkPolicy is the host's too.
 - Every push to `main` must publish both images, so job `images` and its image roots never get a `paths` filter: a
   version retags the images of a commit of `main`, and a host that follows `main` runs those of whatever commit it is at.
 - `octomaton` runs two replicas, spread over nodes, with a PodDisruptionBudget (`maxUnavailable: 1`). It needs no
   single-replica guard: every replica serves webhooks, and only the Lease holder reports, schedules and cleans up. The
   Go import page isn't here: `kfirs/infra`'s `go-import` serves it with every hub module domain's
-  ([design](https://cobranch.app/kfirs/infra/blob/main/docs/designs/go-import-pages.md)).
+  ([design](https://cobranch.app/kfirs/infra/blob/main/docs/designs/go-import-pages.mdx)).
 - `octomaton-logs` runs one replica, with a PodDisruptionBudget of `maxUnavailable: 1` and
   `unhealthyPodEvictionPolicy: AlwaysAllow`, so a drain evicts it even while it isn't ready: while it restarts, only the
   logs of pods already gone fail to show. Both Deployments roll out by surging (`maxSurge: 1`,
   `maxUnavailable: 0`), and every workload in `deploy/` has a budget, as `kfirs/infra`'s
-  [disruption budgets design](https://cobranch.app/kfirs/infra/blob/main/docs/designs/disruption-budgets.md) requires. Its ServiceAccount mounts no token (it calls no Kubernetes
+  [disruption budgets design](https://cobranch.app/kfirs/infra/blob/main/docs/designs/disruption-budgets.mdx) requires. Its ServiceAccount mounts no token (it calls no Kubernetes
   API) and reads Cloud Logging through Workload Identity, which needs `roles/logging.viewAccessor` on its log view.
 - Pods meet the restricted Pod Security Standard, which the namespace enforces.
 - CI renders `deploy/` and `deploy/logs/` as written (`deploy/manifests.sh`) and validates them with kubeconform; run
@@ -140,7 +141,7 @@
   binaries report. Cobranch's delivery publishes the ones job `images` built.
 - A version is a tag `vX.Y.Z` on a commit of `main`, pushed to `kfirs/octomaton`. Cobranch delivers it to environment
   `release`, which copies the commit's images under the version without rebuilding, and the mirror pushes it to GitHub.
-  The tag is the whole release: there is no release page (`docs/octomaton/designs/releases.md`). `release` takes no
+  The tag is the whole release: there is no release page (`docs/octomaton/designs/releases.mdx`). `release` takes no
   tag with a suffix, and fails a tag of a commit `main` doesn't reach.
 - `go run ./cmd/octomaton-lint -render PATH` prints a repository's PipelineRuns as Octomaton would create them.
 - Do not add GitHub Actions workflows, nor an `.octomaton.yaml` of this repository's own. Branches are checked by

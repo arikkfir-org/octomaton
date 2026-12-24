@@ -106,7 +106,7 @@ missing Secret `octomaton-github` does today, until the host provides it.
 
 Everything else leaves `deploy/` for the host's repository, unchanged in content for the hub:
 
-| Leaves | Hub (`delivery`'s `platform/octomaton/manifests` then, root `octomaton` of `kfirs/infra` now) | A second host |
+| Leaves | Hub (`delivery`'s `platform/octomaton/manifests`, then root `octomaton` of `kfirs/infra`, until 2026-12-24) | A second host |
 | --- | --- | --- |
 | ConfigMap `octomaton` | The hub's values, today's | The values its patches set |
 | ConfigMap `octomaton-logs` | `OCTOMATON_LOGS_VIEW`, `_CLUSTER`, `_LOCATION`, today's | Its view, cluster and location |
@@ -211,14 +211,14 @@ linked it instead of Octomaton's. The page moved to `kfirs/infra` with the hub's
 
 - The second host's AppProject already bounds what a pinned `deploy/` may create. After the split, it admits fewer
   kinds: no ConfigMap, ExternalSecret, HTTPRoute or NetworkPolicy from Octomaton's source. The hub had such a project,
-  AppProject `octomaton`, until 2026-12-17. It has none now: root `octomaton` of `kfirs/infra` applies whatever the
-  version it pins holds, as a delivery account bound to `cluster-admin`. The bump's review is the only bound.
+  AppProject `octomaton`, until 2026-12-17. Then, until 2026-12-24, root `octomaton` of `kfirs/infra` applied whatever
+  the version it pinned held, as a delivery account bound to `cluster-admin`: the bump's review was the only bound.
 - Moving the Secret's ExternalSecret: `creationPolicy: Owner` means the Secret is deleted with its ExternalSecret. The
   hand-over by name, under `Prune=false`, never deletes it; the slice order below holds that.
 - A host that forgets ConfigMap `octomaton` sees `CreateContainerConfigError` on its pods, not a server that starts
   with no allow-list.
 - `ci` here no longer fails when `delivery` renames something. `delivery`'s did, until the hub's installation left
-  Argo CD; nothing checks the hub's rendering now. A second host's bump is checked by its own CI. A rename in `deploy/` is therefore a breaking change for hosts and says so in its pull
+  Argo CD; nothing checked the hub's rendering after that. A second host's bump is checked by its own CI. A rename in `deploy/` is therefore a breaking change for hosts and says so in its pull
   request.
 - Between slices 7 and 8 both repositories published the reviewer's image from the same Dockerfile and moved its
   `main` tag; since slice 8, `tooling` is its only publisher.

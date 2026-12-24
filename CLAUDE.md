@@ -24,7 +24,7 @@
   documented context) and the optional `githubToken` workspace.
 - README.md is the contract for Octomaton's server configuration, `.octomaton.yaml` schema, template context,
   endpoints, App permissions and RBAC. `docs/octomaton/designs/deployment.mdx` documents `deploy/` as the base any host
-  applies, and `host-agnostic.md` the contract a host meets; a host's installation is documented by the host. Change them with the code, in the same pull
+  applies, and `host-agnostic.mdx` the contract a host meets; a host's installation is documented by the host. Change them with the code, in the same pull
   request. A name, address, identity or permission is documented by the repository that creates it: what
   `kfirs/infra` creates (tenant namespaces, grants, secrets, hosts) comes from its pages, which Octomaton's pages link
   rather than repeat. A change to one starts in the repository that creates it, and those that use it follow in the

@@ -1,4 +1,7 @@
-# Versioned releases
+---
+title: Versioned releases
+description: 'How a version of Octomaton is made: a tag that names an image main already published.'
+---
 
 **Decision**: besides the release of every commit on `main`, which Cobranch's delivery publishes tagged with the commit's
 short SHA ([where the source lives](repository.mdx)), Octomaton has versions: a tag `v<version>` on a commit of `main`, and nothing else. Until 2026-12-23 each also had a
@@ -14,14 +17,13 @@ checks as it checks `octomaton.dev/branches`. Linear: [ENG-181](https://linear.a
 
 ## Context
 
-Octomaton became a product other clusters host ([host-agnostic Octomaton](host-agnostic.md)). A host that follows
+Octomaton became a product other clusters host ([host-agnostic Octomaton](host-agnostic.mdx)). A host that follows
 `main` gets every commit; a host that pins wants a name to pin, a list of what changed since the name it runs, and a
 page that says how to install and upgrade. Until now the only names were short SHAs, the list was `git log`, and the
 installation guide was the README's contract table, which says what a host provides but not in which order or with
 which commands. The reviewer image's `main` tag keeps following `main`. The hub's Argo CD Applications followed `main`
 too until the first version, `v0.0.1`, and pinned versions after it. Root `octomaton` of `kfirs/infra` on cobranch.app
-now holds the hub's pin ([design](https://cobranch.app/kfirs/infra/blob/main/docs/designs/octomaton.md)): a later version reaches the hub through a `kfirs/infra` branch
-that bumps it.
+held the hub's pin after them, until Octomaton left the hub on 2026-12-24 ([why](https://cobranch.app/kfirs/infra/blob/main/docs/designs/octomaton-off-the-hub.mdx)).
 
 ## Design
 
@@ -41,7 +43,7 @@ sequenceDiagram
 | Piece | Where | What |
 | --- | --- | --- |
 | Version | `cobranch.yaml`, environment `release`, image roots `octomaton-version` and `octomaton-logs-version` | `tags: ["v*.*.*", "!v*-*"]` and `reachableFrom: main`; each root copies `<image>:${commit.short}` to `${tag}`. The floating `main` image tag is gone: a host pins a commit or a version |
-| Identity | `kfirs/infra` | The delivery of environment `release`, by repository, environment and `ref_type` `tag`, writes repository `octomaton` ([the grants](https://cobranch.app/kfirs/infra/blob/main/docs/terraform/gcp.md#user-content-iam)) |
+| Identity | `kfirs/infra` | The delivery of environment `release`, by repository, environment and `ref_type` `tag`, writes repository `octomaton` ([the grants](https://cobranch.app/kfirs/infra/blob/main/docs/terraform/gcp.mdx#user-content-iam)) |
 | Until 2026-12-22 | `.octomaton.yaml`, pipeline `tag`, as `ci-octomaton-release` | Refused anything but `vX.Y.Z` and a commit not on `main`, waited up to 15 minutes for the commit's images, then added the version with `gcloud artifacts docker tags add`. The README keeps it as an example |
 | Definitions | `adapters/github/events.go` | A tag push reads `.octomaton.yaml` and the PipelineRun at the default branch, like a comment command or a schedule, and runs the tagged commit. So a tag runs only reviewed definitions, in every repository |
 | Check | `adapters/tekton/serviceaccounts.go` | A ServiceAccount with either annotation is restricted: a branch's run must match a branch glob, a tag push a tag glob. Branches alone still refuse every tag push, as before; tags alone refuse every branch's run. A third annotation, `octomaton.dev/organization-pipelines`, later also admitted the organization pipelines it lists, whatever their branch or tag ([organization pipelines on restricted ServiceAccounts](organization-pipeline-accounts.md)) |

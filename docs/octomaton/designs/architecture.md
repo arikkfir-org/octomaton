@@ -11,8 +11,8 @@
 Dependencies point inward: adapters use the services' vocabulary; services never import an adapter or a provider's
 SDK. Behaviour, configuration and every external name stay as they are. This reshapes
 [octomaton#1](https://cobranch.app/kfirs/octomaton/commit/afa6953a665ac794331f6818f43d8fcbff59b004) before its review; it changes neither Octomaton's
-[configuration](https://cobranch.app/kfirs/octomaton/blob/main/README.md#user-content-server-configuration) nor its [deployment](deployment.md).
-What Octomaton does is in the [Phase 2 design](phase-2-octomaton.md).
+[configuration](https://cobranch.app/kfirs/octomaton/blob/main/README.md#user-content-server-configuration) nor its [deployment](deployment.mdx).
+What Octomaton does is in the [Phase 2 design](phase-2-octomaton.mdx).
 
 ## Why
 
@@ -226,7 +226,7 @@ other.
 
 Unchanged: environment variables, endpoints, check names and markers (written only by `adapters/github`), labels and
 annotations (written only by `adapters/tekton`), metrics, RBAC and IAM: neither the README nor the
-[deployment](deployment.md) changes. The few behaviour changes are listed under [As built](#as-built).
+[deployment](deployment.mdx) changes. The few behaviour changes are listed under [As built](#as-built).
 
 ## Decisions
 

@@ -1,9 +1,12 @@
-# Phase 2: Octomaton
+---
+title: 'Phase 2: Octomaton'
+description: What Octomaton does, and the principles, tenants, process and telemetry it is built on.
+---
 
 **Goal**: replace GitHub Actions. A GitHub App delivers webhooks to Octomaton in GKE; Octomaton runs the Tekton
 `PipelineRun`s that the repository's root `.octomaton.yaml` maps to those events and reports each one as a GitHub
 check run. Code: [kfirs/octomaton](https://cobranch.app/kfirs/octomaton). Names and wiring:
-[deployment](deployment.md). The GitHub App, domain, webhook host and Go module path: [octomaton.dev](octomaton-dev.md).
+[deployment](deployment.mdx). The GitHub App, domain, webhook host and Go module path: [octomaton.dev](octomaton-dev.mdx).
 
 ## Principles
 
@@ -87,7 +90,7 @@ The full schema and template context are in the
 
 ## Tenancy and identity
 
-**Decision**: each repository runs in a namespace of its own, `ci-<repository>`. Tekton's default ServiceAccount there, `pipeline`, holds no Google Cloud role. A pipeline that needs Google Cloud names a ServiceAccount of its own, whose Workload Identity principal holds the roles, and one that publishes is annotated `octomaton.dev/branches: main`, which Octomaton enforces: no other branch's run may use it (and `octomaton.dev/tags: v*` where it also releases versions, [versioned releases](releases.md); `octomaton.dev/organization-pipelines` where an organization pipeline may use it from any branch, [organization pipelines on restricted ServiceAccounts](organization-pipeline-accounts.md)). The annotations sit on the identity, in `kfirs/infra`, where a pull request can't change them, and they are the only Octomaton settings outside `.octomaton.yaml`.
+**Decision**: each repository runs in a namespace of its own, `ci-<repository>`. Tekton's default ServiceAccount there, `pipeline`, holds no Google Cloud role. A pipeline that needs Google Cloud names a ServiceAccount of its own, whose Workload Identity principal holds the roles, and one that publishes is annotated `octomaton.dev/branches: main`, which Octomaton enforces: no other branch's run may use it (and `octomaton.dev/tags: v*` where it also releases versions, [versioned releases](releases.mdx); `octomaton.dev/organization-pipelines` where an organization pipeline may use it from any branch, [organization pipelines on restricted ServiceAccounts](organization-pipeline-accounts.md)). The annotations sit on the identity, in `kfirs/infra`, where a pull request can't change them, and they are the only Octomaton settings outside `.octomaton.yaml`.
 
 ```mermaid
 flowchart LR
@@ -103,11 +106,13 @@ flowchart LR
   M -->|"Workload Identity"| G[("its bucket, repository or project roles")]
 ```
 
-- `kfirs/infra` creates each tenant (root `ci-tenants`): the namespace, `pipeline`, `docs-reader` and `docs-publisher` for the docs site, the reviewer's objects, the repository's own ServiceAccounts, and RoleBinding `octomaton` to ClusterRole `octomaton-tenant`; its root `gcp` grants the roles. Onboarding a repository is a change to both roots.
+- The host creates each tenant and grants its roles. The hub did until Octomaton left it on 2026-12-24 ([why](https://cobranch.app/kfirs/infra/blob/main/docs/designs/octomaton-off-the-hub.mdx)): root `ci-tenants` of `kfirs/infra` ([CI tenants](https://cobranch.app/kfirs/infra/blob/37b336e902c1019805f4f4f9575865e8c955e663/docs/designs/ci-tenants.md)) held the namespace, `pipeline`, `docs-reader` and `docs-publisher` for the docs site, the reviewer's objects, the repository's own ServiceAccounts, and RoleBinding `octomaton` to ClusterRole `octomaton-tenant`, and root `gcp` the roles. Onboarding a repository was a change to both roots.
 - Octomaton's own identity creates `PipelineRun`s and token Secrets only in tenant namespaces, and watches runs cluster-wide.
-- Tekton's default pod template schedules runs onto node pool `ci`.
+- Tekton's default pod template schedules runs onto the host's CI nodes, node pool `ci` on the hub.
 
 ### ServiceAccounts
+
+The hub's tenants, as they were when Octomaton left it:
 
 | Tenant | ServiceAccount | `octomaton.dev/branches` | `octomaton.dev/tags` | Google Cloud | Named by |
 | --- | --- | --- | --- | --- | --- |
@@ -120,13 +125,13 @@ flowchart LR
 | `ci-fin` | `ci-fin-preview` | none | none | writes repository `previews`, reads the CI cache | fin's `preview` |
 | `ci-fin` | `ci-fin-ci` | none | none | creates reports under `reports/fin/` of `arikkfir-tests`, reads client `fin-e2e`'s secret and the CI cache | fin's `ci` and `e2e` |
 
-Fin's `ci-fin-preview` and `ci-fin-ci` carry no annotation, since pull requests' runs need them: what they write reaches only pull requests' environments, and the tests site, behind the hub's sign-in. Tenant `ci-octomaton` holds only the base, since Cobranch's deliveries publish Octomaton's images and versions ([versioned releases](releases.md)). Every grant: root `gcp` of `kfirs/infra` ([IAM](https://cobranch.app/kfirs/infra/blob/main/docs/terraform/gcp.md#user-content-iam)); what Octomaton may do in a tenant: ClusterRole [`octomaton-tenant`](deployment.md#rbac).
+Fin's `ci-fin-preview` and `ci-fin-ci` carried no annotation, since pull requests' runs needed them: what they wrote reached only pull requests' environments, and the tests site, behind the hub's sign-in. Tenant `ci-octomaton` held only the base, since Cobranch's deliveries publish Octomaton's images and versions ([versioned releases](releases.mdx)). Every grant: root `gcp` of `kfirs/infra` ([IAM, as it was](https://cobranch.app/kfirs/infra/blob/37b336e902c1019805f4f4f9575865e8c955e663/docs/terraform/gcp.md#user-content-iam)); what Octomaton may do in a tenant: ClusterRole [`octomaton-tenant`](deployment.mdx#rbac).
 
 ### ServiceAccount branches
 
 | Item | Value |
 | --- | --- |
-| Annotation | `octomaton.dev/branches` on a ServiceAccount in a tenant namespace: comma-separated branch globs, as in `on.push.branches`. Without it, every branch may use the ServiceAccount; an empty or invalid one lets none. `octomaton.dev/tags` does the same for tag pushes, added with [versioned releases](releases.md), and `octomaton.dev/organization-pipelines` names organization pipelines that may use it on any branch or tag ([organization pipelines on restricted ServiceAccounts](organization-pipeline-accounts.md)) |
+| Annotation | `octomaton.dev/branches` on a ServiceAccount in a tenant namespace: comma-separated branch globs, as in `on.push.branches`. Without it, every branch may use the ServiceAccount; an empty or invalid one lets none. `octomaton.dev/tags` does the same for tag pushes, added with [versioned releases](releases.mdx), and `octomaton.dev/organization-pipelines` names organization pipelines that may use it on any branch or tag ([organization pipelines on restricted ServiceAccounts](organization-pipeline-accounts.md)) |
 | Check | Before creating a run, Octomaton reads each ServiceAccount its PipelineRun names: `spec.taskRunTemplate.serviceAccountName` and `spec.taskRunSpecs[].serviceAccountName`, the only fields that name one in a `tekton.dev/v1` PipelineRun, the one version Octomaton accepts. When one carries any of the annotations and none admits the run (no branch glob matches its branch, no tag glob its tag, and it is not a run of an organization pipeline the account lists), the run is refused: no PipelineRun, and its check fails with the reason |
 | Fails closed | A named ServiceAccount Octomaton can't read (a missing permission, an API error), an empty or invalid annotation, and a name that isn't a string refuse the run the same way. A run goes through only when every named ServiceAccount was read and is unannotated or admits it |
 | Run's branch | The branch whose code runs: the pushed branch (`push`); the head branch (`pull_request`, `comment`, `review_request`); the merge group's branch, `gh-readonly-queue/…` (`merge_group`); the default branch (`schedule`). A tag push has no branch: it matches a glob of `octomaton.dev/tags` or nothing. A run of a listed organization pipeline is admitted whatever its branch or tag |
@@ -171,8 +176,8 @@ flowchart TD
 
 Telemetry follows where the process runs. On GKE (a pod with a GCP metadata server), everything goes to Google Cloud,
 linked by trace ID; anywhere else, logs are text and nothing is exported. Variables:
-[server configuration](https://cobranch.app/kfirs/octomaton/blob/main/README.md#user-content-server-configuration); the hub's values and grants:
-[deployment](deployment.md#endpoints-and-telemetry).
+[server configuration](https://cobranch.app/kfirs/octomaton/blob/main/README.md#user-content-server-configuration); the values a host sets:
+[deployment](deployment.mdx#endpoints-and-telemetry).
 
 ```mermaid
 flowchart LR
@@ -197,7 +202,7 @@ flowchart LR
 | Skipped checks for path-filtered pipelines | Required checks can't deadlock on unrelated changes | Not reporting (blocks merges) |
 | Namespace per repository | Isolation of credentials and permissions | Shared CI namespace |
 | No Google Cloud role on `pipeline` | A run that names no ServiceAccount runs as `pipeline`, which Octomaton never checks | Annotating `pipeline`, which would refuse every pull request's run |
-| The branch restriction on the ServiceAccount, in `kfirs/infra` | Only Octomaton knows a run's branch, and a pull request can't change `kfirs/infra` | A list in `.octomaton.yaml` (a pull request edits it); a branch condition on the principal (GKE identities carry none); a namespace for runs from `main` (a repository has one namespace) |
+| The branch restriction on the ServiceAccount, in the host's repository | Only Octomaton knows a run's branch, and a pull request can't change the host's repository | A list in `.octomaton.yaml` (a pull request edits it); a branch condition on the principal (GKE identities carry none); a namespace for runs from `main` (a repository has one namespace) |
 | A ServiceAccount per publishing pipeline, `ci-<repository>-<pipeline>`; pipelines of one repository that need the same role on the same resource share one | Roles stay per pipeline. Artifact Registry grants per repository, so two pipelines that push to the same one would each hold the same role on it | One shared name in every tenant; an account per pipeline whatever its role |
 | Unstructured objects + dynamic client | Avoids the heavy Tekton Go module; only a few status fields are read | Tekton typed clients |
 | Leader election for the reconciler only | Any replica can take webhooks; one writer updates check runs | Single replica without election |
@@ -216,13 +221,13 @@ flowchart LR
   separate repositories, and within a namespace a ServiceAccount annotated `octomaton.dev/branches` is refused to every
   other branch's run but those of the organization pipelines its `octomaton.dev/organization-pipelines` lists, which
   are read at default branches ([ServiceAccount branches](#serviceaccount-branches)). A new ServiceAccount, annotated or not, has no
-  role until `kfirs/infra` grants one, since roles bind to named principals.
+  role until the host grants one, since roles bind to named principals.
 
 ## Rollout
 
 1. Create the GitHub App (permissions and events in the [README](https://cobranch.app/kfirs/octomaton/blob/main/README.md#user-content-github-app)); store its ID, key
    and webhook secret in Secret Manager.
-2. Build the first image locally with `ko` (see the [bootstrap runbook](https://cobranch.app/kfirs/infra/blob/main/docs/runbooks/bootstrap.md)); afterwards
+2. Build the first image locally with `ko` (see the [bootstrap runbook](https://cobranch.app/kfirs/infra/blob/37b336e902c1019805f4f4f9575865e8c955e663/docs/runbooks/bootstrap.md)); afterwards
    Octomaton builds itself: every push to `main` publishes an image tagged with the commit's short SHA.
-3. Argo CD deploys every commit on `main` with its own image ([deployment](deployment.md)).
+3. Argo CD deploys every commit on `main` with its own image ([deployment](deployment.mdx)).
 4. Apply the GitHub rulesets once `Continuous Integration` checks appear on pull requests.
